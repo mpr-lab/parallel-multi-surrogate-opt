@@ -1,0 +1,17 @@
+{
+  "run_name": "gaussian_process_random_forest_distilbert_imdb_expanded_seed42",
+  "benchmark": "distilbert_imdb_expanded",
+  "surrogate_pair": "gp_rf",
+  "surrogate_a_name": "gaussian_process",
+  "surrogate_b_name": "random_forest",
+  "seed": 42,
+  "n_initial": 5,
+  "n_rounds": 25,
+  "batch_size": 2,
+  "n_proposals_per_surrogate": 1,
+  "worker_count": 1,
+  "timestamp": "2026-12-03T02:04:32.162285+00:00",
+  "git_commit": "d122222a40f628e9c3683729cc14f04c03fdc6a3",
+  "total_evaluations": 55,
+  "total_wall_time": 26333.316576465848
+}
