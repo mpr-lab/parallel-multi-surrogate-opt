@@ -1,0 +1,35 @@
+{
+  "run_name": "botorch_historical_rastrigin_qei",
+  "method": "botorch_qei_sobol",
+  "variant": "historical",
+  "benchmark": "rastrigin",
+  "source_notebook": "notebooks/botorch/Synthetic math functions/Rastrigin.ipynb",
+  "dim": 2,
+  "bounds": [
+    -5.12,
+    5.12
+  ],
+  "negated": true,
+  "known_historical_bug": null,
+  "known_historical_quirk": "GP is fit on standardize(Y), but the acquisition function's best_f is taken from the RAW (non-standardized) Y.max() -- present in the original notebook, reproduced as-is. Not one of the bug categories (direction/mislabeling/seed) this audit was asked to correct, so left unchanged.",
+  "seed": 123,
+  "n_initial": 20,
+  "n_iter": 30,
+  "total_evaluations": 50,
+  "batch_size": 1,
+  "num_restarts": 10,
+  "raw_samples": 256,
+  "mc_samples": 512,
+  "acquisition_function": "qExpectedImprovement",
+  "worker_count": 1,
+  "rss_mb_at_end": 225.55078125,
+  "timestamp": "2026-12-04T04:59:11.825124+00:00",
+  "git_commit": "126542b20e4076899f8efdcb1512c199ac9540c8",
+  "total_wall_time": 14.262773850999999,
+  "best_y": -10.1369010099132,
+  "x_best": [
+    -2.9643316810319797,
+    -1.0179285841526045
+  ],
+  "note": "dim=2 here, NOT dim-matched to a 5-D or 10-D Rastrigin -- this is the historically accurate dimensionality this notebook actually used. Per the task's scope, no dimension-matched corrected variant was created."
+}

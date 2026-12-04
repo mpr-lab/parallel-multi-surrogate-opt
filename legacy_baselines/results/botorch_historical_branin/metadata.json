@@ -1,0 +1,23 @@
+{
+  "run_name": "botorch_historical_branin",
+  "method": "botorch_gp_logei",
+  "variant": "historical",
+  "benchmark": "branin",
+  "source_notebook": "notebooks/botorch/Synthetic math functions/botorch_branin.ipynb",
+  "negated": false,
+  "known_historical_bug": "optimization direction: train_y.max() maximizes the raw (to-be-minimized) benchmark value instead of its negation -- preserved here exactly as it was originally run, not fixed.",
+  "seed": 42,
+  "n_initial": 5,
+  "n_iter": 10,
+  "total_evaluations": 15,
+  "num_restarts": 10,
+  "raw_samples": 50,
+  "acquisition_function": "LogExpectedImprovement",
+  "worker_count": 1,
+  "rss_mb_at_end": 220.82421875,
+  "timestamp": "2026-12-04T04:58:41.045484+00:00",
+  "git_commit": "126542b20e4076899f8efdcb1512c199ac9540c8",
+  "total_wall_time": 2.5283040000000003,
+  "best_y": 308.12909601160663,
+  "note": "best_y is reported on the SAME scale the original notebook used (stored y, not re-derived) -- under variant=historical for Branin/Hartmann6 this is the un-negated raw benchmark value, not the benchmark's true optimum-seeking direction."
+}

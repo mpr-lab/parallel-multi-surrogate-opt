@@ -1,0 +1,19 @@
+run_name,method,variant,benchmark,seed,n_initial,n_iter,total_evaluations,best_y,total_wall_time_s,known_historical_bug
+botorch_historical_branin,botorch_gp_logei,historical,branin,42,5,10,15,308.12909601160663,2.5283040000000003,"optimization direction: train_y.max() maximizes the raw (to-be-minimized) benchmark value instead of its negation -- preserved here exactly as it was originally run, not fixed."
+botorch_corrected_branin,botorch_gp_logei,corrected,branin,42,5,10,15,-0.6695882687199557,2.582133422000001,
+botorch_historical_hartmann6,botorch_gp_logei,historical,hartmann6,42,5,15,20,-2.4619789148828877e-05,6.866754271,"optimization direction: train_y.max() maximizes the raw (to-be-minimized) benchmark value instead of its negation -- preserved here exactly as it was originally run, not fixed."
+botorch_corrected_hartmann6,botorch_gp_logei,corrected,hartmann6,42,5,15,20,3.0399076578591075,6.794676187999997,
+botorch_historical_rastrigin_qei,botorch_qei_sobol,historical,rastrigin,123,20,30,50,-10.1369010099132,14.262773850999999,
+botorch_reconstruction_rastrigin_simple,botorch_gp_logei_RECONSTRUCTION,best_effort_reconstruction,rastrigin,42,5,15,20,-57.97572298044752,2.682449058000003,
+raytune_botorch_historical_quick_branin,ray_tune+botorch,historical,branin,,3,5,8,-11.568441397139948,1.2110501669999962,"no seed control for the BO initial points anywhere in the original notebook -- preserved here (no manual_seed call), so repeated runs of --variant historical are NOT reproducible."
+raytune_botorch_corrected_quick_branin,ray_tune+botorch,corrected,branin,42,3,5,8,-16.660177845763293,1.0224846000000056,
+raytune_botorch_historical_full_branin,ray_tune+botorch,historical,branin,,5,40,45,-0.4052975733484594,9.353046337000002,"no seed control for the BO initial points anywhere in the original notebook -- preserved here (no manual_seed call), so repeated runs of --variant historical are NOT reproducible."
+raytune_botorch_corrected_full_branin,ray_tune+botorch,corrected,branin,42,5,40,45,-0.43857935081520694,18.964926747,
+raytune_botorch_historical_quick_hartmann6,ray_tune+botorch,historical,hartmann6,,3,5,8,2.0149247725250805,1.4761194529999955,"no seed control for the BO initial points anywhere in the original notebook -- preserved here (no manual_seed call), so repeated runs of --variant historical are NOT reproducible."
+raytune_botorch_corrected_quick_hartmann6,ray_tune+botorch,corrected,hartmann6,42,3,5,8,2.4175030166926277,0.9877173170000049,
+raytune_botorch_historical_full_hartmann6,ray_tune+botorch,historical,hartmann6,,5,40,45,3.322259538356803,35.484186271,"no seed control for the BO initial points anywhere in the original notebook -- preserved here (no manual_seed call), so repeated runs of --variant historical are NOT reproducible."
+raytune_botorch_corrected_full_hartmann6,ray_tune+botorch,corrected,hartmann6,42,5,40,45,3.322142271791152,30.260791390999998,
+raytune_botorch_historical_quick_rastrigin,ray_tune+botorch,historical,rastrigin,,3,5,8,-148.5800770930757,1.6058352999999954,"no seed control for the BO initial points anywhere in the original notebook -- preserved here (no manual_seed call), so repeated runs of --variant historical are NOT reproducible."
+raytune_botorch_corrected_quick_rastrigin,ray_tune+botorch,corrected,rastrigin,42,3,5,8,-153.94674043059752,1.4691718079999987,
+raytune_botorch_historical_full_rastrigin,ray_tune+botorch,historical,rastrigin,,5,40,45,-107.59209487232873,12.440824615999986,"no seed control for the BO initial points anywhere in the original notebook -- preserved here (no manual_seed call), so repeated runs of --variant historical are NOT reproducible."
+raytune_botorch_corrected_full_rastrigin,ray_tune+botorch,corrected,rastrigin,42,5,40,45,-114.86610726679412,14.280381645999995,

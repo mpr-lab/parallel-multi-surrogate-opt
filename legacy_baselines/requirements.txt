@@ -1,0 +1,5 @@
+torch
+botorch
+gpytorch
+numpy<2
+psutil

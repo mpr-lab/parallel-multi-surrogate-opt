@@ -1,0 +1,40 @@
+{
+  "run_name": "botorch_reconstruction_rastrigin_simple",
+  "method": "botorch_gp_logei_RECONSTRUCTION",
+  "variant": "best_effort_reconstruction",
+  "reconstruction_confidence": "LOW -- source notebook not recoverable, see module docstring",
+  "benchmark": "rastrigin",
+  "source_evidence": "notebooks/botorch/Synthetic math functions/Rastigan Results-Oct31.csv (source notebook not present in repo -- see module docstring)",
+  "dim": 5,
+  "bounds": [
+    -5.12,
+    5.12
+  ],
+  "negated": true,
+  "inferred_fields": [
+    "dim",
+    "bounds",
+    "num_init",
+    "n_iter",
+    "num_restarts",
+    "raw_samples",
+    "negate_direction"
+  ],
+  "observed_fields": [
+    "seed (matches run_bo_experiment's hardcoded torch.manual_seed(42))"
+  ],
+  "seed": 42,
+  "n_initial": 5,
+  "n_iter": 15,
+  "total_evaluations": 20,
+  "num_restarts": 10,
+  "raw_samples": 50,
+  "acquisition_function": "LogExpectedImprovement",
+  "worker_count": 1,
+  "rss_mb_at_end": 226.0234375,
+  "timestamp": "2026-12-04T04:59:14.572247+00:00",
+  "git_commit": "126542b20e4076899f8efdcb1512c199ac9540c8",
+  "total_wall_time": 2.682449058000003,
+  "best_y": -57.97572298044752,
+  "note": "DO NOT cite as a verified historical reproduction. See module docstring."
+}
