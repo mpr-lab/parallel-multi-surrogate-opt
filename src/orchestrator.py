@@ -3,7 +3,7 @@ from typing import Callable
 
 import numpy as np
 
-from candidate_merge import merge_candidates
+from candidate_merge import SearchSpaceExhaustedError, merge_candidates
 from datastore import DataStore
 from metrics import MetricsLog
 from parameter_space import ParameterSpace
@@ -31,6 +31,27 @@ _ROLE_SURROGATE_B = 2
 # a 9-configuration space, versus ~50% spurious failures with no
 # oversampling at all.
 _PROPOSAL_OVERSAMPLE_FACTOR = 20
+
+# Bounded retry for the case the fixed oversample factor above does not
+# fully cover: a surrogate (observed with TPESurrogate on
+# logistic_regression_expanded -- 80 configurations, 55 evaluations) whose
+# own proposal distribution has narrowed, round over round, to the point
+# where its ENTIRE oversampled list decodes back onto already-evaluated
+# configurations, even though the finite space is not actually exhausted.
+# TPESurrogate itself is intentionally unmodified (byte-identical to
+# commit 2a7229c) on this branch -- this retry is the only mitigation
+# present here; it is not paired with any change to TPE's own sampling.
+#
+# On a plain ValueError (never SearchSpaceExhaustedError -- that means the
+# space genuinely has nothing left, and no amount of retrying changes
+# that), both surrogates are asked again for a DOUBLED pool, up to this
+# many times, before giving up and re-raising. This re-invokes the same
+# surrogate's own propose() with a larger N -- never a different
+# algorithm, never a random point mislabeled as this surrogate's output.
+# Continuous (parameter_space is None) benchmarks never raise this
+# ValueError in the first place (decode_fn=None means CandidateMerge's
+# dedup path is not exercised at all), so this is inert for them.
+_MAX_PROPOSE_RETRIES = 3
 
 
 class Orchestrator:
@@ -138,23 +159,12 @@ class Orchestrator:
         self.surrogate_b.fit(X, y)
         fit_b_time = time.perf_counter() - fit_start
 
-        rng_a = self._make_rng(_ROLE_SURROGATE_A, round_id)
-        rng_b = self._make_rng(_ROLE_SURROGATE_B, round_id)
-
         # With a finite ParameterSpace, ask each surrogate for a much
         # longer ranked list than we actually need, so CandidateMerge has
         # enough fallback room to skip past in-batch AND historical
         # decoded duplicates without starving the batch. Continuous
         # (parameter_space is None) benchmarks are unaffected.
         propose_n = self._propose_count()
-
-        propose_start = time.perf_counter()
-        proposals_a = self.surrogate_a.propose(self.search_space, propose_n, rng_a)
-        propose_a_time = time.perf_counter() - propose_start
-
-        propose_start = time.perf_counter()
-        proposals_b = self.surrogate_b.propose(self.search_space, propose_n, rng_b)
-        propose_b_time = time.perf_counter() - propose_start
 
         if self.parameter_space is not None:
             decode_fn = self.parameter_space.decode
@@ -165,19 +175,48 @@ class Orchestrator:
             evaluated_configs = None
             total_configurations = None
 
-        batch = merge_candidates(
-            {
-                self.surrogate_a.name: proposals_a,
-                self.surrogate_b.name: proposals_b,
-            },
-            {
-                self.surrogate_a.name: self.n_proposals_per_surrogate,
-                self.surrogate_b.name: self.n_proposals_per_surrogate,
-            },
-            decode_fn=decode_fn,
-            evaluated_configs=evaluated_configs,
-            total_configurations=total_configurations,
-        )
+        propose_a_time = 0.0
+        propose_b_time = 0.0
+        attempt = 0
+        while True:
+            # attempt == 0 uses the exact same rng/propose_n as before this
+            # retry loop existed -- bit-identical to prior behavior for
+            # every run that doesn't hit the ValueError below.
+            rng_a = self._make_rng(_ROLE_SURROGATE_A, round_id, attempt)
+            rng_b = self._make_rng(_ROLE_SURROGATE_B, round_id, attempt)
+
+            propose_start = time.perf_counter()
+            proposals_a = self.surrogate_a.propose(self.search_space, propose_n, rng_a)
+            propose_a_time += time.perf_counter() - propose_start
+
+            propose_start = time.perf_counter()
+            proposals_b = self.surrogate_b.propose(self.search_space, propose_n, rng_b)
+            propose_b_time += time.perf_counter() - propose_start
+
+            try:
+                batch = merge_candidates(
+                    {
+                        self.surrogate_a.name: proposals_a,
+                        self.surrogate_b.name: proposals_b,
+                    },
+                    {
+                        self.surrogate_a.name: self.n_proposals_per_surrogate,
+                        self.surrogate_b.name: self.n_proposals_per_surrogate,
+                    },
+                    decode_fn=decode_fn,
+                    evaluated_configs=evaluated_configs,
+                    total_configurations=total_configurations,
+                )
+                break
+            except SearchSpaceExhaustedError:
+                # The space genuinely has nothing left -- retrying with a
+                # bigger pool cannot change that outcome.
+                raise
+            except ValueError:
+                if self.parameter_space is None or attempt >= _MAX_PROPOSE_RETRIES:
+                    raise
+                attempt += 1
+                propose_n *= 2
 
         eval_start = time.perf_counter()
         results = self.worker_pool.evaluate(batch, self.objective_fn, round_id)
@@ -237,9 +276,19 @@ class Orchestrator:
         # decode-coverage, not just list length.
         return self.parameter_space.total_configurations * _PROPOSAL_OVERSAMPLE_FACTOR
 
-    def _make_rng(self, role: int, round_id: int) -> np.random.Generator:
+    def _make_rng(self, role: int, round_id: int, attempt: int = 0) -> np.random.Generator:
         if self.experiment_seed is None:
             return np.random.default_rng()
+        # attempt == 0 (every call site except a retried propose in
+        # _run_round) seeds identically to before `attempt` existed --
+        # SeedSequence([seed, role, round_id]), not a 4-tuple -- so no
+        # existing deterministic run's RNG stream changes. Only a retry
+        # (attempt >= 1, which previously never happened; the call would
+        # have already raised) reaches the 4-element form below.
+        if attempt == 0:
+            return np.random.default_rng(
+                np.random.SeedSequence([self.experiment_seed, role, round_id])
+            )
         return np.random.default_rng(
-            np.random.SeedSequence([self.experiment_seed, role, round_id])
+            np.random.SeedSequence([self.experiment_seed, role, round_id, attempt])
         )

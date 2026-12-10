@@ -5,13 +5,14 @@ import orchestrator as orchestrator_module
 from candidate_merge import SearchSpaceExhaustedError, merge_candidates
 from datastore import DataStore
 from objectives.classical_ml import (
+    LOGISTIC_REGRESSION_EXPANDED_PARAMETER_SPACE,
     LOGISTIC_REGRESSION_PARAMETER_SPACE,
     make_logistic_regression_objective,
 )
 from orchestrator import Orchestrator
 from parameter_space import ChoiceDimension, ParameterSpace
 from search_space import SearchSpace
-from surrogates import GaussianProcessSurrogate, RandomForestSurrogate
+from surrogates import GaussianProcessSurrogate, RandomForestSurrogate, TPESurrogate
 from worker_pool import WorkerPool
 
 SPACE = ParameterSpace(
@@ -260,3 +261,191 @@ def test_oversampled_propose_does_not_change_surrogate_ranking_order():
     for candidates in (small_request, large_request):
         predicted = surrogate._model.predict(candidates)
         assert np.all(np.diff(predicted) <= 1e-9)  # still non-increasing, best-first
+
+
+# -- gp_tpe exhaustion regression (the reported bug) -----------------------
+#
+# Reported failure: `experiments/run_experiment.py --benchmark
+# logistic_regression_expanded --pair gp_tpe --n-initial 5 --n-rounds 25
+# --batch-size 2` raised `ValueError: not enough unique candidates for
+# source 'tpe': needed 1, placed 0 (exhausted 1600-candidate proposal
+# list)` -- NOT SearchSpaceExhaustedError, i.e. the 80-configuration space
+# was NOT actually exhausted. Diagnosed cause: TPESurrogate's unmodified
+# good-group bandwidth narrows, round over round, until it is several
+# standard deviations away from every remaining unevaluated configuration,
+# so its entire oversampled proposal list decodes back onto
+# already-evaluated configurations.
+#
+# This branch isolates ONLY the retry fix (orchestrator.py's bounded
+# propose-again-with-a-larger-pool, `_MAX_PROPOSE_RETRIES`) -- TPESurrogate
+# itself is deliberately left byte-identical to commit 2a7229c (no
+# bandwidth floor, no exploration change). These tests therefore measure
+# whether retrying with a larger pool is, on its own, sufficient to escape
+# the narrowed region -- not whether the combination of both fixes works.
+# They exercise the real, unmodified Orchestrator/TPESurrogate/
+# GaussianProcessSurrogate at the EXACT reported protocol, substituting a
+# fast synthetic dataset for HIGGS (the dataset choice does not affect this
+# search-space/surrogate-sampling dynamic).
+
+
+def _build_gp_tpe_logreg_expanded_orchestrator(seed, n_rounds=25):
+    parameter_space = LOGISTIC_REGRESSION_EXPANDED_PARAMETER_SPACE
+    objective_fn = make_logistic_regression_objective(dataset="synthetic_classification", seed=seed)
+    search_space = SearchSpace(bounds=parameter_space.bounds)
+    return Orchestrator(
+        search_space=search_space,
+        objective_fn=objective_fn,
+        surrogate_a=GaussianProcessSurrogate(random_state=seed),
+        surrogate_b=TPESurrogate(),
+        datastore=DataStore(),
+        worker_pool=WorkerPool(n_workers=1, experiment_seed=seed),
+        n_initial=5,
+        n_proposals_per_surrogate=1,  # batch_size=2, 50/50 split
+        n_rounds=n_rounds,
+        experiment_seed=seed,
+        parameter_space=parameter_space,
+    )
+
+
+@pytest.mark.parametrize("seed", range(5))
+def test_gp_tpe_completes_full_logistic_regression_expanded_protocol(seed):
+    # The exact reported reproduce command's budget: 5 initial + 25 rounds
+    # of batch_size=2 = 55 evaluations, against an 80-configuration space.
+    orchestrator = _build_gp_tpe_logreg_expanded_orchestrator(seed)
+    orchestrator.run()  # must not raise
+    assert len(orchestrator.datastore) == 55
+
+
+def test_gp_tpe_logistic_regression_expanded_never_evaluates_a_decoded_duplicate():
+    orchestrator = _build_gp_tpe_logreg_expanded_orchestrator(seed=0)
+    orchestrator.run()
+
+    decoded_keys = [
+        tuple(sorted(r["decoded_params"].items())) for r in orchestrator.datastore.get_all()
+    ]
+    assert len(decoded_keys) == len(set(decoded_keys)), "a decoded configuration was evaluated twice"
+
+
+def test_retried_tpe_candidates_keep_the_tpe_source_label_never_relabeled():
+    # Whether or not this particular run actually needs a retry, every
+    # candidate attributed to "tpe" must have genuinely come from
+    # TPESurrogate.propose() -- never a GP candidate, a random fallback
+    # point, or any other source silently relabeled as "tpe".
+    orchestrator = _build_gp_tpe_logreg_expanded_orchestrator(seed=0)
+    orchestrator.run()
+
+    records = orchestrator.datastore.get_all()
+    sources = {r["surrogate_source"] for r in records}
+    assert sources <= {"random", "gaussian_process", "tpe"}
+
+    tpe_records = [r for r in records if r["surrogate_source"] == "tpe"]
+    assert len(tpe_records) == 25  # one tpe-sourced candidate per round, every round
+    # Every tpe-attributed candidate must decode to a VALID configuration
+    # within the declared ChoiceDimension choices -- never an out-of-space
+    # value introduced by the larger retry pool.
+    valid_C = set(LOGISTIC_REGRESSION_EXPANDED_PARAMETER_SPACE.dimensions[0].choices)
+    valid_penalty = set(LOGISTIC_REGRESSION_EXPANDED_PARAMETER_SPACE.dimensions[1].choices)
+    for r in tpe_records:
+        assert r["decoded_params"]["C"] in valid_C
+        assert r["decoded_params"]["penalty"] in valid_penalty
+
+
+# -- bounded propose-retry RNG behavior -------------------------------------
+
+
+def test_make_rng_attempt_zero_is_unchanged_from_pre_retry_behavior():
+    # attempt=0 (the default, used by every call site except a retry) must
+    # derive from the same 3-element SeedSequence as before the retry
+    # mechanism existed -- a 4-element sequence (even a trailing 0) is a
+    # DIFFERENT stream and would silently change every existing
+    # deterministic run's proposals.
+    orch = _orchestrator_with_parameter_space(SPACE)
+    rng_via_default = orch._make_rng(orchestrator_module._ROLE_SURROGATE_A, round_id=3)
+    rng_via_explicit_zero = orch._make_rng(orchestrator_module._ROLE_SURROGATE_A, round_id=3, attempt=0)
+    expected = np.random.default_rng(
+        np.random.SeedSequence([orch.experiment_seed, orchestrator_module._ROLE_SURROGATE_A, 3])
+    )
+    assert rng_via_default.random() == rng_via_explicit_zero.random() == expected.random()
+
+
+def test_make_rng_retry_attempts_are_distinct_from_each_other_and_from_attempt_zero():
+    orch = _orchestrator_with_parameter_space(SPACE)
+    draws = [
+        orch._make_rng(orchestrator_module._ROLE_SURROGATE_B, round_id=1, attempt=attempt).random()
+        for attempt in range(4)
+    ]
+    assert len(set(draws)) == len(draws)  # every attempt gets its own independent stream
+
+
+def test_make_rng_retry_is_deterministic_given_fixed_seed():
+    orch_a = _orchestrator_with_parameter_space(SPACE)
+    orch_b = _orchestrator_with_parameter_space(SPACE)
+    assert orch_a._make_rng(1, 5, attempt=2).random() == orch_b._make_rng(1, 5, attempt=2).random()
+
+
+class _StubAlwaysStaleSurrogate(RandomForestSurrogate):
+    """Always proposes the exact same point, regardless of n_candidates --
+    simulates a surrogate stuck proposing only already-evaluated
+    configurations, to exercise the bounded-retry-then-give-up path without
+    depending on TPE's real (probabilistic) bandwidth dynamics."""
+
+    def __init__(self, stale_point, **kwargs):
+        super().__init__(**kwargs)
+        self._stale_point = stale_point
+
+    def propose(self, search_space, n_candidates, rng):
+        return np.tile(self._stale_point, (n_candidates, 1))
+
+
+def test_propose_retry_is_bounded_and_reraises_plain_value_error_not_infinite_loop(monkeypatch):
+    monkeypatch.setattr(orchestrator_module, "_MAX_PROPOSE_RETRIES", 2)
+
+    # 4 configurations total; only the first ("a") is ever proposed by the
+    # stale surrogate, so as long as "a" is already evaluated (forced below,
+    # not left to warm-start's random draw) the space is genuinely NOT
+    # exhausted (3 of 4 configs remain) -- the correct outcome is a plain
+    # ValueError after the bounded retry budget, never
+    # SearchSpaceExhaustedError and never success.
+    space = ParameterSpace([ChoiceDimension("x", ["a", "b", "c", "d"])])
+    stale_point = np.array([0.0])  # decodes to "a"
+
+    propose_call_count = {"stale": 0}
+    real_propose = _StubAlwaysStaleSurrogate.propose
+
+    def counting_propose(self, search_space, n_candidates, rng):
+        propose_call_count["stale"] += 1
+        return real_propose(self, search_space, n_candidates, rng)
+
+    monkeypatch.setattr(_StubAlwaysStaleSurrogate, "propose", counting_propose)
+
+    orchestrator = Orchestrator(
+        search_space=SearchSpace(bounds=space.bounds),
+        objective_fn=lambda params, seed=None: 0.0,
+        surrogate_a=GaussianProcessSurrogate(random_state=0),
+        surrogate_b=_StubAlwaysStaleSurrogate(stale_point, random_state=0),
+        datastore=DataStore(),
+        worker_pool=WorkerPool(n_workers=1, experiment_seed=0),
+        n_initial=0,
+        n_proposals_per_surrogate=1,
+        n_rounds=1,
+        experiment_seed=0,
+        parameter_space=space,
+    )
+    # Force "a" to already be evaluated, deterministically, instead of
+    # relying on a random (n_initial>0) warm-start draw landing on it.
+    orchestrator.datastore.append(
+        {
+            "x": (0.0,), "y": 0.0, "round_id": 0, "candidate_id": "forced_a",
+            "surrogate_source": "random", "candidate_rank_within_source": 0,
+            "eval_duration": 0.0, "improved_global_best": True,
+        }
+    )
+    orchestrator._evaluated_configs.add(tuple(sorted({"x": "a"}.items())))
+    orchestrator._current_best = 0.0
+
+    with pytest.raises(ValueError) as exc_info:
+        orchestrator._run_round(1)
+    assert not isinstance(exc_info.value, SearchSpaceExhaustedError)
+    # 1 initial attempt + _MAX_PROPOSE_RETRIES retries, never more (bounded,
+    # not an infinite loop).
+    assert propose_call_count["stale"] == 1 + 2
