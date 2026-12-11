@@ -5,10 +5,18 @@ import sys
 from pathlib import Path
 
 import run_experiment
+from parameter_space import ChoiceDimension, ContinuousDimension
 from surrogates import GaussianProcessSurrogate, TPESurrogate
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = REPO_ROOT / "experiments" / "run_experiment.py"
+
+# Registry factories now all take (seed, dimensions) uniformly -- see
+# run_experiment._resolve_dimensions. These stand-in lists are only for
+# tests that call a factory directly; the real CLI path always derives
+# this list itself from the resolved benchmark.
+_CONTINUOUS_DIMS = [ContinuousDimension("x0", -5.0, 10.0), ContinuousDimension("x1", 0.0, 15.0)]
+_CHOICE_DIMS = [ChoiceDimension("C", [0.01, 0.1, 1, 10]), ChoiceDimension("penalty", ["l1", "l2"])]
 
 
 def test_gp_tpe_is_a_registered_pair_choice():
@@ -25,8 +33,8 @@ def test_cli_accepts_gp_tpe_pair():
 
 def test_gp_tpe_registry_entry_constructs_gp_and_tpe():
     make_surrogate_a, make_surrogate_b = run_experiment.SURROGATE_PAIR_REGISTRY["gp_tpe"]
-    surrogate_a = make_surrogate_a(42)
-    surrogate_b = make_surrogate_b(42)
+    surrogate_a = make_surrogate_a(42, _CONTINUOUS_DIMS)
+    surrogate_b = make_surrogate_b(42, _CONTINUOUS_DIMS)
 
     assert isinstance(surrogate_a, GaussianProcessSurrogate)
     assert isinstance(surrogate_b, TPESurrogate)
@@ -34,10 +42,19 @@ def test_gp_tpe_registry_entry_constructs_gp_and_tpe():
     assert surrogate_b.name == "tpe"
 
 
+def test_gp_tpe_registry_entry_wires_dimensions_into_tpe():
+    # The whole point of the fix: whatever `dimensions` the real CLI path
+    # resolves for a benchmark must reach the actual TPESurrogate instance
+    # used by `gp_tpe`, not get silently dropped.
+    _, make_surrogate_b = run_experiment.SURROGATE_PAIR_REGISTRY["gp_tpe"]
+    surrogate_b = make_surrogate_b(42, _CHOICE_DIMS)
+    assert surrogate_b.dimensions == _CHOICE_DIMS
+
+
 def test_gp_rf_registry_entry_is_unaffected_by_gp_tpe_addition():
     make_surrogate_a, make_surrogate_b = run_experiment.SURROGATE_PAIR_REGISTRY["gp_rf"]
-    surrogate_a = make_surrogate_a(42)
-    surrogate_b = make_surrogate_b(42)
+    surrogate_a = make_surrogate_a(42, _CONTINUOUS_DIMS)
+    surrogate_b = make_surrogate_b(42, _CONTINUOUS_DIMS)
 
     assert surrogate_a.name == "gaussian_process"
     assert surrogate_b.name == "random_forest"

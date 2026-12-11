@@ -35,7 +35,7 @@ from objectives.huggingface_distilbert import (  # noqa: E402
     make_distilbert_imdb_objective,
 )
 from orchestrator import Orchestrator  # noqa: E402
-from parameter_space import ParameterSpace  # noqa: E402
+from parameter_space import ContinuousDimension, ParameterSpace  # noqa: E402
 from search_space import SearchSpace  # noqa: E402
 from surrogates import GaussianProcessSurrogate, RandomForestSurrogate, TPESurrogate  # noqa: E402
 from worker_pool import WorkerPool  # noqa: E402
@@ -151,20 +151,30 @@ _overlap = set(BENCHMARK_REGISTRY) & set(PARAMETERIZED_BENCHMARK_REGISTRY)
 assert not _overlap, f"benchmark name(s) registered twice: {_overlap}"
 ALL_BENCHMARK_NAMES = sorted(set(BENCHMARK_REGISTRY) | set(PARAMETERIZED_BENCHMARK_REGISTRY))
 
-# Each entry: (make_surrogate_a, make_surrogate_b), both `Callable[[int | None], BaseSurrogate]`.
-# Registering a new pair means adding an entry here -- the Orchestrator never
-# sees this registry and does not change when a pair is added.
+# Each entry: (make_surrogate_a, make_surrogate_b), both
+# `Callable[[int | None, list], BaseSurrogate]`. The second argument is
+# always this benchmark's resolved per-column `dimensions` (see
+# `_resolve_dimensions`) -- every factory receives it uniformly, whether
+# or not its surrogate actually uses it, so this registry never has to
+# special-case which pair/benchmark needs typed dimension info: a
+# dimension-aware surrogate (e.g. TPESurrogate) reads it, GP/RF simply
+# ignore it. Registering a new pair means adding an entry here -- the
+# Orchestrator never sees this registry and does not change when a pair
+# is added.
 SURROGATE_PAIR_REGISTRY = {
     "gp_rf": (
-        lambda seed: GaussianProcessSurrogate(random_state=seed),
-        lambda seed: RandomForestSurrogate(random_state=seed),
+        lambda seed, dimensions: GaussianProcessSurrogate(random_state=seed),
+        lambda seed, dimensions: RandomForestSurrogate(random_state=seed),
     ),
     "gp_tpe": (
-        lambda seed: GaussianProcessSurrogate(random_state=seed),
+        lambda seed, dimensions: GaussianProcessSurrogate(random_state=seed),
         # TPESurrogate has no random_state: fit() is fully deterministic
         # and all of its randomness flows through the rng the Orchestrator
-        # already passes explicitly into propose().
-        lambda seed: TPESurrogate(),
+        # already passes explicitly into propose(). `dimensions` is what
+        # lets it model each column by its real type (ChoiceDimension /
+        # IntegerDimension / ContinuousDimension) instead of treating
+        # every column as an unlabeled continuous axis.
+        lambda seed, dimensions: TPESurrogate(dimensions=dimensions),
     ),
 }
 
@@ -211,6 +221,30 @@ def _build_benchmark(
     )
     objective_fn = entry["make_objective"](config, args.seed)
     return SearchSpace(bounds=parameter_space.bounds), objective_fn, parameter_space
+
+
+def _resolve_dimensions(search_space: SearchSpace, parameter_space: ParameterSpace | None) -> list:
+    """Per-column type descriptors for whichever benchmark `_build_benchmark`
+    just resolved, independent of which registry it came from.
+
+    A `ParameterSpace`-backed (PARAMETERIZED_BENCHMARK_REGISTRY) benchmark
+    already declares its own real per-column types -- ChoiceDimension,
+    IntegerDimension, or any future dimension type -- as
+    `parameter_space.dimensions`; that list is returned as-is, so a new
+    parameter space with Integer/Continuous/Choice dimensions is picked up
+    automatically with no change here. A plain continuous
+    (BENCHMARK_REGISTRY) benchmark has no ParameterSpace at all, only
+    `search_space`'s own bounds -- one `ContinuousDimension` is synthesized
+    per axis from those bounds, so a dimension-aware surrogate still sees
+    explicit per-column type info instead of inferring "continuous" from
+    the mere absence of any.
+    """
+    if parameter_space is not None:
+        return list(parameter_space.dimensions)
+    return [
+        ContinuousDimension(f"x{i}", float(search_space.low[i]), float(search_space.high[i]))
+        for i in range(search_space.dim)
+    ]
 
 
 def _check_finite_space_budget(args: argparse.Namespace) -> None:
@@ -335,9 +369,10 @@ def main(argv=None) -> None:
 
     make_surrogate_a, make_surrogate_b = SURROGATE_PAIR_REGISTRY[args.pair]
     search_space, objective_fn, parameter_space = _build_benchmark(args)
+    dimensions = _resolve_dimensions(search_space, parameter_space)
 
-    surrogate_a = make_surrogate_a(args.seed)
-    surrogate_b = make_surrogate_b(args.seed)
+    surrogate_a = make_surrogate_a(args.seed, dimensions)
+    surrogate_b = make_surrogate_b(args.seed, dimensions)
     datastore = DataStore()
     worker_pool = WorkerPool(n_workers=args.workers, experiment_seed=args.seed)
 

@@ -35,6 +35,88 @@ class ChoiceDimension:
         return (index + 0.5) / len(self.choices)
 
 
+@dataclass(frozen=True)
+class ContinuousDimension:
+    """One dimension of a ParameterSpace with a genuinely continuous,
+    real-valued domain: `decode` rescales linearly onto [low, high), with
+    no bucketing/snapping -- unlike ChoiceDimension, no two distinct raw
+    values in [0, 1) ever decode to the same output.
+
+    No benchmark in this repo uses this yet (every existing ParameterSpace
+    is built entirely from ChoiceDimension); this exists so a surrogate
+    that wants to model dimension types natively (see
+    src/surrogates/tpe.py) can be told a column is continuous explicitly
+    rather than only inferring it from the absence of any type info.
+    """
+
+    name: str
+    low: float
+    high: float
+
+    def __post_init__(self):
+        if not self.low < self.high:
+            raise ValueError(
+                f"dimension {self.name!r}: low ({self.low}) must be < high ({self.high})"
+            )
+
+    def decode(self, raw_value: float) -> float:
+        """Map a raw numeric value in [0, 1) linearly onto [low, high)."""
+        return self.low + raw_value * (self.high - self.low)
+
+    def encode(self, value: float) -> float:
+        """Inverse of decode."""
+        return (value - self.low) / (self.high - self.low)
+
+
+@dataclass(frozen=True)
+class IntegerDimension:
+    """One dimension of a ParameterSpace: a bounded, contiguous range of
+    integers [low, high] (inclusive).
+
+    Encoded/decoded with the exact same floor-bucket mechanism
+    ChoiceDimension uses over its `choices` list -- an integer range is
+    just a ChoiceDimension over `range(low, high + 1)` with evenly spaced,
+    already-ordered values, so bucketing raw [0, 1) space into
+    `cardinality` equal-width buckets reproduces the same semantics
+    without materializing the full choice list.
+    """
+
+    name: str
+    low: int
+    high: int
+
+    def __post_init__(self):
+        if not isinstance(self.low, int) or not isinstance(self.high, int):
+            raise TypeError(
+                f"dimension {self.name!r}: low/high must be int, got "
+                f"{type(self.low).__name__}/{type(self.high).__name__}"
+            )
+        if not self.low <= self.high:
+            raise ValueError(
+                f"dimension {self.name!r}: low ({self.low}) must be <= high ({self.high})"
+            )
+
+    @property
+    def cardinality(self) -> int:
+        return self.high - self.low + 1
+
+    def decode(self, raw_value: float) -> int:
+        """Map a raw numeric value in [0, 1) to one integer in [low, high]."""
+        n = self.cardinality
+        index = int(raw_value * n)
+        index = min(max(index, 0), n - 1)
+        return self.low + index
+
+    def encode(self, value: int) -> float:
+        """Inverse of decode: the midpoint of that integer's bucket."""
+        if not (self.low <= value <= self.high):
+            raise ValueError(
+                f"dimension {self.name!r}: value {value} outside [{self.low}, {self.high}]"
+            )
+        index = value - self.low
+        return (index + 0.5) / self.cardinality
+
+
 class ParameterSpace:
     """Canonical encoding/decoding between a raw numeric vector (what
     SearchSpace/surrogates see) and a decoded parameter dict (what
