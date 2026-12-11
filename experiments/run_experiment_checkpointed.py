@@ -157,9 +157,13 @@ def main(argv=None) -> None:
 
     make_surrogate_a, make_surrogate_b = _re.SURROGATE_PAIR_REGISTRY[args.pair]
     search_space, objective_fn, parameter_space = _re._build_benchmark(args)
+    # Same dimension-resolution logic as run_experiment.py's own main(), and
+    # the same args.seed for both factories -- this script must mirror the
+    # normal runner's construction exactly, not invent its own convention.
+    dimensions = _re._resolve_dimensions(search_space, parameter_space)
 
-    surrogate_a = make_surrogate_a(args.seed)
-    surrogate_b = make_surrogate_b(args.seed)
+    surrogate_a = make_surrogate_a(args.seed, dimensions)
+    surrogate_b = make_surrogate_b(args.seed, dimensions)
     datastore = DataStore()
     worker_pool = WorkerPool(n_workers=args.workers, experiment_seed=args.seed)
 
