@@ -1,0 +1,740 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{graphicx}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{microtype}
+
+\title{Toward Cost-Aware Adaptive Multi-Surrogate Bayesian Optimization}
+\author{Meron Oumer}
+\date{Fall 2026--Spring 2027}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+
+Bayesian optimization is widely used when objective evaluations are expensive, but the optimization process itself also incurs computational cost through surrogate fitting, candidate generation, and acquisition. Different surrogate families may exhibit different tradeoffs between modeling cost and useful candidate generation, suggesting that a fixed choice of surrogate may not be optimal throughout an optimization run.
+
+This work develops a surrogate-agnostic framework for studying heterogeneous surrogate pairs under a shared optimization history and evaluation budget. The current system supports Gaussian Process (GP), Random Forest (RF), and a lightweight typed Tree-structured Parzen Estimator (TPE) surrogate. We evaluate fixed GP+RF and GP+TPE pairs across synthetic optimization problems and machine-learning hyperparameter optimization workloads, recording not only final objective values but also surrogate attribution, global-best improvements, optimization-stage contribution, and surrogate-side computational overhead.
+
+Fall 2026 experiments show that surrogate contribution varies across workloads and random seeds, while modeling overhead can differ substantially between surrogate families. In several runs, a low-cost surrogate such as TPE generated useful global-best improvements at a fraction of the computational cost of GP, while other workloads favored GP+RF in final objective quality. These results motivate a broader research question: rather than allocating candidate budget equally to every surrogate in every round, can an optimizer dynamically allocate computational effort based on observed surrogate contribution and cost?
+
+This manuscript documents the current framework, experimental evidence, implementation lessons, and the path toward cost-aware adaptive multi-surrogate Bayesian optimization.
+
+\end{abstract}
+
+\section{Introduction}
+
+Bayesian optimization (BO) is commonly used for black-box optimization problems in which evaluating the objective is expensive. Typical examples include hyperparameter tuning, scientific simulation, systems optimization, and high-performance computing workloads. BO attempts to reduce the number of expensive objective evaluations by fitting a surrogate model to previously observed data and using that model to choose promising configurations to evaluate next.
+
+Much of the BO literature focuses on the cost of the objective function itself. In practice, however, the optimizer also has a cost. Surrogate models differ in how expensive they are to fit, how expensive they are to query, how well they handle different parameter types, and how useful their candidate rankings are at different stages of optimization. A Gaussian Process may provide a strong smooth model for some problems but become increasingly expensive as the observation history grows. A Random Forest may behave differently on irregular or mixed search spaces. A TPE-style model may be substantially cheaper and naturally suited to discrete or categorical configuration spaces.
+
+This raises a systems-level question that is not captured by simply asking which surrogate model obtains the best final objective value. If different surrogate models have different costs and different patterns of usefulness, it may be inefficient to assign them equal computational or candidate budget throughout an entire optimization run.
+
+The long-term goal of this project is to study \emph{cost-aware adaptive multi-surrogate Bayesian optimization}. Instead of fixing one surrogate model or permanently splitting candidate budget equally across multiple models, an optimizer could monitor the recent behavior of each surrogate and dynamically decide which model is worth using at a given point in the optimization process.
+
+The Fall 2026 work focuses on the evidence-building stage required before such an adaptive policy can be designed. We first develop a surrogate-agnostic optimization framework in which heterogeneous models share the same optimization history, independently produce ranked candidate proposals, and contribute candidates to a common evaluation batch. We then compare fixed Gaussian Process + Random Forest (GP+RF) and Gaussian Process + TPE (GP+TPE) pairs across synthetic and machine-learning workloads.
+
+Unlike a comparison based only on final objective value, the framework records which surrogate proposed each evaluated candidate, which surrogate generated new global-best observations, when those improvements occurred, and how much time each model spent fitting and proposing candidates. These measurements allow us to begin asking a more useful question:
+
+\begin{quote}
+When is the expected contribution of a surrogate large enough to justify its computational cost?
+\end{quote}
+
+The Fall experiments do not yet implement adaptive allocation. Instead, they establish the framework and empirical observations needed to determine whether adaptive allocation is justified and which signals may be useful for controlling it.
+
+\subsection{Contributions}
+
+The current project makes the following contributions:
+
+\begin{itemize}[leftmargin=*]
+    \item A surrogate-agnostic optimization framework in which heterogeneous surrogate models share a common optimization history but independently generate ranked candidate proposals.
+    
+    \item Support for GP, RF, and a lightweight typed TPE surrogate within the same orchestration framework.
+    
+    \item Candidate provenance and timing instrumentation that attributes evaluated configurations and global-best improvements to the surrogate that proposed them.
+    
+    \item A canonical 55-evaluation experimental protocol spanning synthetic functions and machine-learning hyperparameter optimization workloads.
+    
+    \item An empirical comparison of GP+RF and GP+TPE behavior, including final objective quality, surrogate contribution, early-versus-late improvements, and optimizer-side overhead.
+    
+    \item A failure analysis of the original continuous-only TPE representation on discrete search spaces and a typed modeling correction for continuous, integer, and categorical dimensions.
+    
+    \item An experimental foundation for future cost-aware adaptive allocation of candidate and computational budget across surrogate models.
+\end{itemize}
+
+\section{Research Questions}
+
+The project is organized around two stages of research.
+
+\subsection{Fall 2026: Fixed Heterogeneous Surrogate Pairs}
+
+The Fall experiments ask:
+
+\begin{quote}
+How do heterogeneous surrogate models behave when they share the same optimization history and evaluation budget?
+\end{quote}
+
+More specifically, we study the following questions:
+
+\begin{enumerate}[leftmargin=*]
+    \item Do GP+RF and GP+TPE produce different final optimization outcomes under the same evaluation budget?
+    
+    \item Does each surrogate meaningfully contribute new global-best candidates, or does one member of the pair dominate?
+    
+    \item Does surrogate contribution change across workloads, random seeds, or optimization stages?
+    
+    \item How much computational overhead does each surrogate introduce through fitting and candidate proposal?
+    
+    \item Is there evidence that a fixed 50/50 allocation is inefficient because surrogate usefulness and cost vary over time?
+\end{enumerate}
+
+These questions are descriptive and diagnostic. They are intended to characterize the system before introducing adaptive control.
+
+\subsection{Spring 2027: Cost-Aware Adaptive Allocation}
+
+The emerging Spring research question is:
+
+\begin{quote}
+Given multiple surrogate models with different computational costs and different patterns of useful candidate generation, can an optimizer dynamically allocate candidate or computational budget to improve optimization quality per unit cost compared with a fixed 50/50 allocation?
+\end{quote}
+
+Potential adaptive signals include recent global-best improvement rate, magnitude of objective improvement, accepted proposal rank, duplicate or collision rate, candidate diversity, surrogate fit time, proposal time, and marginal improvement per unit optimizer overhead.
+
+These signals are not yet assumed to be useful. A primary purpose of the Fall and J-term experiments is to determine which signals are sufficiently stable and informative to justify inclusion in an adaptive scheduler.
+
+\section{System Design}
+
+\subsection{Overview}
+
+The framework separates optimization orchestration from surrogate-specific modeling. All surrogate models interact with the same accumulated optimization history and expose a common candidate-proposal interface.
+
+Each optimization run follows the same high-level sequence:
+
+\begin{enumerate}[leftmargin=*]
+    \item Define the benchmark search space and objective function.
+    
+    \item Generate a shared random warm start.
+    
+    \item Store evaluated configurations and objective values in a shared data store.
+    
+    \item Fit each surrogate to the same accumulated observations.
+    
+    \item Ask each surrogate to return a ranked list of candidate configurations.
+    
+    \item Merge surrogate proposals using a fixed allocation policy.
+    
+    \item Deduplicate candidates and refill from lower-ranked proposals when necessary.
+    
+    \item Evaluate accepted candidates using the worker pool.
+    
+    \item Append the resulting observations to the shared history.
+    
+    \item Record timing, provenance, contribution, and optimization metrics.
+\end{enumerate}
+
+The separation between the surrogate interface and the orchestration layer allows new surrogate models to be added without changing the surrounding optimization loop.
+
+\subsection{Shared Optimization History}
+
+All surrogates in a pair are fit using the same set of previously evaluated configurations and objective values. This shared history is important for a fair comparison because differences in surrogate behavior should result from the model and proposal mechanism rather than from access to different observations.
+
+The shared data store contains the evaluated parameter configurations, corresponding objective values, evaluation order, and candidate provenance.
+
+\subsection{Candidate Proposal and Allocation}
+
+Each surrogate independently returns a ranked candidate list.
+
+In the current Fall experiments, allocation is fixed. For a batch size of two and two surrogate models, each surrogate receives one candidate slot:
+
+\[
+\text{batch size}=2
+\qquad\Rightarrow\qquad
+1 \text{ candidate from surrogate A}
++
+1 \text{ candidate from surrogate B}.
+\]
+
+The candidate merge logic attempts to preserve this allocation while avoiding duplicate evaluations. If a proposed configuration has already been evaluated or conflicts with another selected candidate, the system attempts to refill from lower-ranked proposals from the same surrogate.
+
+This fixed policy provides a simple and reproducible baseline for later adaptive allocation experiments.
+
+\subsection{Worker Pool}
+
+Accepted candidates are passed to a worker pool for objective evaluation.
+
+The canonical Fall experiments use one worker in order to isolate surrogate behavior from worker-level parallelism:
+
+\[
+\texttt{workers}=1.
+\]
+
+Worker scaling remains a later systems experiment.
+
+\subsection{Instrumentation}
+
+For every evaluated candidate, the framework records the surrogate source that proposed it.
+
+The framework also records per-round timing information, including:
+
+\begin{itemize}[leftmargin=*]
+    \item surrogate fitting time;
+    \item surrogate proposal time;
+    \item objective-evaluation timing;
+    \item round-level wall time.
+\end{itemize}
+
+Analysis scripts can therefore distinguish optimizer-side surrogate overhead from the cost of evaluating the objective itself.
+
+Candidate attribution is additionally used to count which surrogate generated new global-best observations.
+
+\section{Surrogate Models}
+
+\subsection{Gaussian Process}
+
+The Gaussian Process surrogate uses scikit-learn Gaussian Process Regression.
+
+After fitting the model to the accumulated optimization history, the current GP implementation samples a candidate pool and ranks candidates using predicted mean.
+
+The current implementation should therefore not be interpreted as a standard BoTorch Expected Improvement optimizer. In particular, it does not currently use Expected Improvement or another uncertainty-aware acquisition function inside the multi-surrogate framework.
+
+This design choice makes the GP straightforward to integrate with the same proposal interface as the other surrogate families, but it is also an important limitation to consider when comparing the current results with more conventional Bayesian optimization implementations.
+
+\subsection{Random Forest}
+
+The Random Forest surrogate provides a tree-based nonparametric alternative to the GP.
+
+RF is particularly useful as a contrasting model family because it does not assume the same smooth function structure as a Gaussian Process and can naturally accommodate nonlinear interactions.
+
+In the Fall experiments, RF serves as the partner model in the GP+RF pair.
+
+\subsection{Typed Tree-Structured Parzen Estimator}
+
+The TPE surrogate is a lightweight internal implementation rather than Optuna's TPE optimizer.
+
+The implementation divides prior observations into better and worse groups and estimates distributions corresponding to those groups. Candidate configurations are ranked using a score derived from the relative likelihood of appearing under the better versus worse distributions.
+
+Conceptually, for a candidate $x$, the model prefers candidates with high probability under the better-observation density and lower probability under the worse-observation density.
+
+The implementation preserves a common surrogate interface so that TPE participates in the same candidate-ranking and allocation framework as GP and RF.
+
+\subsection{Typed Parameter Modeling}
+
+The original TPE implementation treated all dimensions as continuous.
+
+This representation worked reasonably on continuous synthetic spaces but created a serious failure mode on mixed and discrete machine-learning search spaces. A large number of continuous proposals could decode to the same small set of legal categorical or integer configurations.
+
+The typed TPE implementation addresses this problem by modeling dimensions according to their semantics:
+
+\begin{itemize}[leftmargin=*]
+    \item continuous dimensions retain continuous density estimation;
+    \item categorical choice dimensions use smoothed probability distributions over legal choices;
+    \item integer dimensions use discrete-aware handling.
+\end{itemize}
+
+This change substantially reduces the mismatch between the proposal distribution and the legal decoded search space.
+
+\section{Benchmarks}
+
+The benchmark suite is designed to expose the surrogate pairs to both controlled synthetic functions and realistic mixed/discrete hyperparameter optimization problems.
+
+\subsection{Synthetic Optimization Problems}
+
+\subsubsection{Branin}
+
+Branin is a low-dimensional continuous optimization benchmark with multiple local optima. It provides a relatively smooth test of optimization behavior and is useful for comparing convergence under a controlled objective landscape.
+
+\subsubsection{Hartmann6}
+
+Hartmann6 is a six-dimensional nonlinear benchmark commonly used in Bayesian optimization studies. It provides a higher-dimensional continuous problem than Branin and contains multiple local structures.
+
+\subsubsection{Rastrigin}
+
+Rastrigin is a highly multimodal benchmark with many local optima.
+
+The canonical current experiments use the current five-dimensional Rastrigin configuration. Older historical baseline experiments used a different dimensionality and should not be treated as directly matched comparisons.
+
+Rastrigin is particularly useful for studying whether different surrogate families become useful under different random initializations.
+
+\subsection{HIGGS Hyperparameter Optimization}
+
+The machine-learning workloads use the HIGGS dataset and expanded hyperparameter search spaces.
+
+The canonical HIGGS workloads are:
+
+\begin{itemize}[leftmargin=*]
+    \item Logistic Regression;
+    \item Random Forest;
+    \item XGBoost.
+\end{itemize}
+
+These workloads introduce discrete, categorical, integer, and continuous configuration dimensions and therefore provide a substantially different test environment from the synthetic continuous functions.
+
+The HIGGS experiments were especially important for validating the typed TPE implementation because the original continuous-only representation failed on these mixed search spaces.
+
+\subsection{DistilBERT on IMDB}
+
+The final workload fine-tunes DistilBERT on IMDB.
+
+This benchmark represents a more computationally expensive machine-learning objective and introduces a different cost regime from the synthetic and conventional HIGGS workloads.
+
+The expanded DistilBERT search space is used for the canonical long experiment matrix.
+
+At the current Fall checkpoint, the seed-42 GP+RF DistilBERT run is complete, while the matched GP+TPE run remains pending.
+
+\section{Experimental Protocol}
+
+\subsection{Canonical Evaluation Budget}
+
+The canonical Fall 2026 long-run protocol is:
+
+\begin{align*}
+n_{\text{initial}} &= 5,\\
+n_{\text{rounds}} &= 25,\\
+\text{batch size} &= 2,\\
+\text{workers} &= 1.
+\end{align*}
+
+This produces
+
+\[
+5 + (25 \times 2) = 55
+\]
+
+total objective evaluations per run.
+
+The five initial evaluations are generated through a shared random warm start.
+
+Each subsequent round evaluates two candidates. Under the fixed two-surrogate policy, one candidate is allocated to each surrogate.
+
+\subsection{Random Seeds}
+
+The primary canonical seeds are:
+
+\[
+42 \quad \text{and} \quad 1000.
+\]
+
+Seed-42 coverage is currently complete for all seven GP+RF workloads.
+
+GP+TPE has seed-42 and seed-1000 coverage for all three synthetic benchmarks, Random Forest HPO, and XGBoost HPO. Logistic Regression currently has a completed seed-42 GP+TPE run, while seed 1000 remains pending.
+
+\subsection{Objective Direction}
+
+The framework uses a common higher-is-better convention.
+
+All analysis therefore identifies the maximum observed objective value as the global best.
+
+Objectives that are naturally minimized are transformed where necessary so that the framework can use a consistent optimization direction.
+
+\subsection{Shared Warm Starts}
+
+For a given benchmark and seed, pairwise comparisons should use the same warm-start configurations and corresponding objective observations.
+
+This ensures that differences between surrogate pairs arise after the initial design rather than from differences in initialization.
+
+\subsection{Canonical Versus Development Runs}
+
+Only 55-evaluation runs are considered canonical for the Fall long-run analysis.
+
+Earlier 7-, 11-, 13-, and 15-evaluation runs were used for development, smoke testing, debugging, or intermediate validation.
+
+Those runs remain useful as engineering artifacts but should not be mixed with the canonical matrix in final pairwise analysis.
+
+\subsection{Recorded Metrics}
+
+The current analysis uses:
+
+\begin{itemize}[leftmargin=*]
+    \item final best objective value;
+    \item source of the final best candidate;
+    \item number of global-best improvements attributed to each surrogate;
+    \item early-versus-late global-best contribution;
+    \item surrogate fitting time;
+    \item surrogate proposal time;
+    \item total surrogate-side optimizer overhead.
+\end{itemize}
+
+The current early-versus-late analysis divides the 25 optimization rounds into:
+
+\begin{itemize}[leftmargin=*]
+    \item early: rounds 1--12;
+    \item late: rounds 13--25.
+\end{itemize}
+
+The warm-start observations are treated separately.
+
+\section{Fall 2026 Results}
+
+\subsection{Canonical Experiment Coverage}
+
+At the Fall checkpoint, seven canonical GP+RF seed-42 runs and eleven canonical GP+TPE runs have completed.
+
+The GP+RF set covers all seven canonical workloads.
+
+The GP+TPE set currently includes:
+
+\begin{itemize}[leftmargin=*]
+    \item Branin, seeds 42 and 1000;
+    \item Hartmann6, seeds 42 and 1000;
+    \item Rastrigin, seeds 42 and 1000;
+    \item Logistic Regression / HIGGS, seed 42;
+    \item Random Forest / HIGGS, seeds 42 and 1000;
+    \item XGBoost / HIGGS, seeds 42 and 1000.
+\end{itemize}
+
+The immediate missing GP+TPE runs are Logistic Regression seed 1000 and DistilBERT seed 42.
+
+\subsection{Seed-42 Pair Comparison}
+
+Table~\ref{tab:seed42_pair_comparison} reports the matched final objective values currently available for GP+RF and GP+TPE under seed 42.
+
+\begin{table}[ht]
+\centering
+\caption{Final best objective values for matched seed-42 GP+RF and GP+TPE runs. Higher is better. DistilBERT does not yet have a completed GP+TPE comparison.}
+\label{tab:seed42_pair_comparison}
+\begin{tabular}{lrrl}
+\toprule
+\textbf{Benchmark} & \textbf{GP+RF} & \textbf{GP+TPE} & \textbf{Higher Final Best} \\
+\midrule
+Branin & -0.421042 & -0.462457 & GP+RF \\
+Hartmann6 & 2.326711 & 2.054948 & GP+RF \\
+Rastrigin & -35.635712 & -45.080134 & GP+RF \\
+Logistic Regression / HIGGS & 0.639800 & 0.639900 & GP+TPE \\
+Random Forest / HIGGS & 0.721800 & 0.721800 & Tie \\
+XGBoost / HIGGS & 0.726600 & 0.723200 & GP+RF \\
+DistilBERT / IMDB & -0.375672 & -- & Missing comparison \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+At seed 42, GP+RF achieves the higher final objective on Branin, Hartmann6, Rastrigin, and XGBoost.
+
+GP+TPE is slightly higher on Logistic Regression, with $0.639900$ compared with $0.639800$ for GP+RF.
+
+The two pairs achieve the same final value of $0.721800$ on Random Forest HPO.
+
+These results suggest that GP+RF is the stronger pair by final objective on several seed-42 workloads. However, the final objective alone does not show which surrogate inside a pair was useful or how much computational cost was required to produce the observed outcome.
+
+\subsection{Surrogate Contribution}
+
+The contribution analysis attributes every new global-best observation to the surrogate that proposed the corresponding candidate.
+
+Rastrigin provides a clear example of seed-sensitive surrogate behavior.
+
+For GP+TPE under seed 42:
+
+\begin{itemize}[leftmargin=*]
+    \item GP produced 3 global-best improvements;
+    \item TPE produced 1 global-best improvement;
+    \item GP produced the final best candidate.
+\end{itemize}
+
+Under seed 1000:
+
+\begin{itemize}[leftmargin=*]
+    \item GP produced 0 global-best improvements;
+    \item TPE produced 2 global-best improvements;
+    \item TPE produced the final best candidate.
+\end{itemize}
+
+The final best Rastrigin value also changes from $-45.080134$ under seed 42 to $-31.069304$ under seed 1000.
+
+This reversal is important because it shows that a surrogate that appears secondary in one initialization can become the primary source of improvement under another.
+
+Random Forest HPO provides another example of strong TPE contribution.
+
+For seed 42:
+
+\begin{itemize}[leftmargin=*]
+    \item GP produced 1 global-best improvement;
+    \item TPE produced 3;
+    \item TPE produced the final best candidate.
+\end{itemize}
+
+For seed 1000:
+
+\begin{itemize}[leftmargin=*]
+    \item GP produced 2 global-best improvements;
+    \item TPE produced 2;
+    \item TPE again produced the final best candidate.
+\end{itemize}
+
+These results provide evidence that the typed TPE surrogate can contribute meaningfully on discrete and mixed hyperparameter spaces.
+
+\subsection{Early Versus Late Contribution}
+
+The contribution analysis also separates improvements by optimization stage.
+
+For seed-42 Rastrigin under GP+RF:
+
+\begin{itemize}[leftmargin=*]
+    \item GP produced 2 early and 2 late global-best improvements;
+    \item RF produced 0 early and 1 late global-best improvement.
+\end{itemize}
+
+For seed-42 Rastrigin under GP+TPE:
+
+\begin{itemize}[leftmargin=*]
+    \item GP produced 2 early and 1 late global-best improvement;
+    \item TPE produced 0 early and 1 late global-best improvement.
+\end{itemize}
+
+For seed-1000 Rastrigin under GP+TPE:
+
+\begin{itemize}[leftmargin=*]
+    \item GP produced no global-best improvements;
+    \item TPE produced 2 early improvements and no late improvements.
+\end{itemize}
+
+The current evidence does not justify a universal rule such as ``use one surrogate early and another late.'' It does, however, show that contribution can vary across optimization stages and that fixed equal allocation may spend budget on a model that is not currently contributing.
+
+\subsection{Surrogate Overhead}
+
+Surrogate-side timing reveals substantial differences in computational cost.
+
+For Rastrigin seed 1000 under GP+TPE:
+
+\begin{align*}
+\text{GP overhead} &\approx 2.4593\text{ s},\\
+\text{TPE overhead} &\approx 0.0271\text{ s}.
+\end{align*}
+
+In that run, GP produced no global-best improvements, while TPE produced two and generated the final best candidate.
+
+For XGBoost seed 42:
+
+\begin{align*}
+\text{GP overhead} &\approx 2.7467\text{ s},\\
+\text{TPE overhead} &\approx 0.0220\text{ s}.
+\end{align*}
+
+Both GP and TPE produced two global-best improvements.
+
+For XGBoost seed 1000:
+
+\begin{align*}
+\text{GP overhead} &\approx 14.3438\text{ s},\\
+\text{TPE overhead} &\approx 0.0256\text{ s}.
+\end{align*}
+
+Neither surrogate produced a global-best improvement because the best candidate remained the random warm-start configuration.
+
+This case is particularly informative: both surrogate models failed to improve the incumbent, but the cost paid for that failure differed substantially.
+
+Random Forest does not exhibit the same consistently low-cost profile as TPE.
+
+For Rastrigin seed 42 under GP+RF:
+
+\begin{align*}
+\text{GP overhead} &\approx 2.4276\text{ s},\\
+\text{RF overhead} &\approx 3.3205\text{ s}.
+\end{align*}
+
+GP produced four global-best improvements, while RF produced one.
+
+These observations suggest that surrogate cost must be considered jointly with contribution rather than assuming that every model deserves equal participation in every round.
+
+\subsection{Interpretation}
+
+The Fall results do not support the claim that one surrogate family is universally best.
+
+GP+RF produces stronger final seed-42 objective values on several workloads, while GP+TPE reveals substantial task- and seed-dependent variation in which surrogate contributes useful candidates.
+
+The key empirical pattern is therefore not simply that one pair wins more benchmarks.
+
+Instead:
+
+\begin{enumerate}[leftmargin=*]
+    \item surrogate contribution varies across tasks;
+    \item surrogate contribution varies across random seeds;
+    \item surrogate contribution can vary across optimization stages;
+    \item surrogate computational cost varies substantially;
+    \item fixed equal allocation does not account for any of these differences.
+\end{enumerate}
+
+These observations motivate the transition from fixed heterogeneous pairs to adaptive, cost-aware surrogate allocation.
+
+\section{Failure Analysis: Discrete TPE Collapse}
+
+A major implementation failure occurred during a long GP+TPE Logistic Regression / HIGGS experiment.
+
+The original TPE implementation modeled every search-space dimension continuously. This representation was poorly matched to discrete and categorical hyperparameter spaces.
+
+The surrogate could generate many numerically distinct continuous proposals that decoded into the same legal configurations.
+
+As the candidate merger attempted to preserve the TPE allocation while avoiding duplicate evaluations, the available unique proposals could be exhausted.
+
+The resulting failure was:
+
+\begin{verbatim}
+ValueError: not enough unique candidates for source 'tpe'
+\end{verbatim}
+
+Increasing the proposal-pool size could delay the failure but did not address the underlying representation problem.
+
+The typed TPE implementation corrected the mismatch by introducing dimension-aware modeling for continuous, integer, and categorical variables.
+
+After the change, the previously failing 55-evaluation Logistic Regression experiment completed successfully.
+
+This failure is methodologically important because it demonstrates that surrogate behavior cannot be separated from search-space representation. A surrogate that appears unreliable under an inappropriate continuous encoding may behave differently when the proposal distribution respects the actual discrete structure of the optimization problem.
+
+\section{Discussion}
+
+The Fall experiments provide evidence for the central premise of the project: heterogeneous surrogate models exhibit different combinations of computational cost and optimization contribution.
+
+At the same time, the current experiments are not sufficient to conclude that heterogeneous pairs are universally preferable to single-surrogate optimization.
+
+The most important missing comparison is a matched set of GP-only, RF-only, and TPE-only runs using the same warm starts and total evaluation budgets as the heterogeneous pairs.
+
+Without those baselines, the current results can establish that the surrogates behave differently inside the pair, but they cannot yet establish that the pair itself produces better optimization outcomes than simply assigning all evaluations to one component model.
+
+The current results should therefore be interpreted as evidence for \emph{heterogeneity of behavior}, not yet evidence for the superiority of adaptive multi-surrogate optimization.
+
+This distinction motivates the next experimental stage.
+
+\section{Limitations}
+
+The current Fall checkpoint has several limitations.
+
+\begin{itemize}[leftmargin=*]
+    \item Seed coverage is limited and uneven across the experiment matrix.
+    
+    \item GP+RF currently has primarily seed-42 long-run coverage.
+    
+    \item GP+TPE is still missing Logistic Regression seed 1000 and DistilBERT seed 42.
+    
+    \item Matched GP-only, RF-only, and TPE-only 55-evaluation baselines have not yet been completed.
+    
+    \item The current allocation policy is fixed at 50/50 for a two-candidate batch.
+    
+    \item Candidate-collision and rejected-duplicate behavior is not fully preserved in the existing final artifacts and may require additional instrumentation.
+    
+    \item The current GP proposal mechanism ranks a sampled candidate pool using predicted mean rather than a standard acquisition function such as Expected Improvement.
+    
+    \item Worker-count and batch-size scaling have not yet been evaluated systematically.
+    
+    \item Some historical experiments use different benchmark configurations and should not be treated as directly matched baselines.
+\end{itemize}
+
+These limitations define the validation work required before a strong claim about adaptive allocation can be made.
+
+\section{Next Experiments}
+
+The next experimental phase should establish whether heterogeneous pairs provide value beyond their component models.
+
+The highest-priority experiments are:
+
+\begin{enumerate}[leftmargin=*]
+    \item complete the remaining canonical GP+TPE long runs;
+    
+    \item run matched GP-only, RF-only, and TPE-only experiments;
+    
+    \item compare pair performance against each component surrogate under an equal total evaluation budget;
+    
+    \item repeat a reduced representative workload set over 3--5 seeds;
+    
+    \item add explicit collision, rejected-duplicate, refill, and candidate-diversity instrumentation;
+    
+    \item evaluate worker-count and batch-size scaling;
+    
+    \item identify which contribution and cost signals remain informative across workloads and seeds.
+\end{enumerate}
+
+These experiments should determine whether an adaptive allocation policy is justified and which observable signals it should use.
+
+\section{Future Adaptive Method}
+
+The current optimizer assigns candidate budget equally to both surrogate models.
+
+A future adaptive allocator would instead choose an allocation based on recent surrogate behavior.
+
+For example, suppose a round has a batch size of four. A fixed policy would always use:
+
+\[
+2 \text{ candidates from surrogate A}
++
+2 \text{ candidates from surrogate B}.
+\]
+
+An adaptive policy might instead allow allocations such as:
+
+\[
+3/1,\qquad 1/3,\qquad 4/0,
+\]
+
+depending on recent performance and computational cost.
+
+A simple first policy could use a rolling estimate of contribution per unit cost.
+
+For surrogate $s$, one possible score is conceptually:
+
+\[
+\text{score}_s
+=
+\frac{\text{recent optimization contribution}_s}
+     {\text{recent surrogate overhead}_s + \epsilon}.
+\]
+
+The exact numerator should not be fixed until the validation experiments determine which contribution metric is most stable. Possible choices include global-best improvements, objective improvement magnitude, accepted proposal quality, or a combination of several signals.
+
+The initial adaptive method should remain intentionally simple and interpretable.
+
+More complex approaches, such as multi-armed bandit allocation or learned scheduling policies, should only be considered after a simple contribution-per-cost policy has been evaluated against fixed allocations.
+
+\subsection{Evaluation of the Adaptive Policy}
+
+The adaptive method should be compared against:
+
+\begin{itemize}[leftmargin=*]
+    \item fixed 50/50 heterogeneous allocation;
+    \item fixed non-50/50 allocations where useful;
+    \item GP-only;
+    \item RF-only;
+    \item TPE-only.
+\end{itemize}
+
+Evaluation should include both optimization quality and computational cost.
+
+A successful adaptive method should not merely obtain the best final objective at any cost. It should improve the tradeoff between useful optimization progress and the computational effort required to generate that progress.
+
+\section{Conclusion}
+
+The Fall 2026 phase established a working multi-surrogate optimization framework and showed that surrogate behavior is heterogeneous in ways that matter for systems design.
+
+GP, RF, and typed TPE exhibit different computational costs and different patterns of useful candidate generation. GP+RF provides stronger final performance on several current seed-42 comparisons, while GP+TPE demonstrates substantial task- and seed-dependent variation in which model produces useful improvements.
+
+The typed TPE failure and subsequent repair also demonstrate the importance of respecting search-space structure when integrating surrogate models into a shared optimizer.
+
+The central result of the current phase is therefore not that one surrogate pair is universally superior.
+
+Instead, the evidence suggests that surrogate usefulness is conditional while surrogate cost is unequal.
+
+This motivates a transition from the question
+
+\begin{quote}
+Which surrogate pair should be used?
+\end{quote}
+
+to the more general question
+
+\begin{quote}
+Which surrogate is worth using \emph{right now}, given its expected contribution and computational cost?
+\end{quote}
+
+The next stage of the project will first establish matched single-surrogate baselines and robustness evidence. The Spring 2027 phase can then use those results to design and evaluate a cost-aware adaptive allocation policy.
+
+\bibliographystyle{plain}
+
+% Bibliography will be added as the related-work section develops.
+% \bibliography{references}
+
+\end{document}
