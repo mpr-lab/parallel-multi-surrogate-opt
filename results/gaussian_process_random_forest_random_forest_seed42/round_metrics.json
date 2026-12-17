@@ -1,0 +1,38 @@
+{
+  "warm_start": {
+    "round_id": 0,
+    "n_initial": 3,
+    "evaluation_wall_time": 65.53586631501094,
+    "total_round_wall_time": 65.53603280475363
+  },
+  "rounds": [
+    {
+      "round_id": 1,
+      "best_y_so_far": 0.7178,
+      "surrogate_a_name": "gaussian_process",
+      "surrogate_b_name": "random_forest",
+      "surrogate_a_fit_time": 0.04839543113484979,
+      "surrogate_b_fit_time": 0.06970267603173852,
+      "surrogate_a_proposal_time": 0.00025456491857767105,
+      "surrogate_b_proposal_time": 0.006029002834111452,
+      "surrogate_a_candidates_contributed": 1,
+      "surrogate_b_candidates_contributed": 1,
+      "evaluation_wall_time": 24.248228285927325,
+      "total_round_wall_time": 24.372785481158644
+    },
+    {
+      "round_id": 2,
+      "best_y_so_far": 0.7178,
+      "surrogate_a_name": "gaussian_process",
+      "surrogate_b_name": "random_forest",
+      "surrogate_a_fit_time": 0.036411352921277285,
+      "surrogate_b_fit_time": 0.06992996204644442,
+      "surrogate_a_proposal_time": 0.00023916689679026604,
+      "surrogate_b_proposal_time": 0.006105385720729828,
+      "surrogate_a_candidates_contributed": 1,
+      "surrogate_b_candidates_contributed": 1,
+      "evaluation_wall_time": 22.79075723513961,
+      "total_round_wall_time": 22.90370110468939
+    }
+  ]
+}

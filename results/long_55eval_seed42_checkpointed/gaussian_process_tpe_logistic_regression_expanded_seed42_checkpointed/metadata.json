@@ -1,0 +1,19 @@
+{
+  "run_name": "gaussian_process_tpe_logistic_regression_expanded_seed42_checkpointed",
+  "benchmark": "logistic_regression_expanded",
+  "surrogate_pair": "gp_tpe",
+  "surrogate_a_name": "gaussian_process",
+  "surrogate_b_name": "tpe",
+  "seed": 42,
+  "n_initial": 5,
+  "n_rounds": 25,
+  "batch_size": 2,
+  "n_proposals_per_surrogate": 1,
+  "worker_count": 1,
+  "git_commit": "2a7229c969e20c3f79e8cb63fb4da0e8580f2943",
+  "status": "in_progress",
+  "last_checkpoint_phase": "round",
+  "last_completed_round": 3,
+  "checkpoint_timestamp": "2026-12-10T00:30:00.960473+00:00",
+  "total_evaluations": 11
+}

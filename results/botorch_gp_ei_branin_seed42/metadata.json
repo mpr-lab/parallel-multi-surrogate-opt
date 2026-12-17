@@ -1,0 +1,26 @@
+{
+  "run_name": "botorch_gp_ei_branin_seed42",
+  "benchmark": "branin",
+  "method": "botorch_gp_ei",
+  "acquisition_function": "LogExpectedImprovement",
+  "seed": 42,
+  "bounds": [
+    [
+      -5.0,
+      10.0
+    ],
+    [
+      0.0,
+      15.0
+    ]
+  ],
+  "n_warm_start": 5,
+  "total_evaluations": 15,
+  "num_restarts": 10,
+  "raw_samples": 256,
+  "warm_start_cross_checked_against_existing_pilot": true,
+  "timestamp": "2026-10-21T14:27:06.161968+00:00",
+  "git_commit": "4aa234c348206406bc45c91ca8bf41331efd8ad2",
+  "total_wall_time": 3.9628769231494516,
+  "best_y": -1.3883942233801854
+}

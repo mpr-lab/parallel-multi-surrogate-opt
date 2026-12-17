@@ -1,0 +1,17 @@
+{
+  "run_name": "gaussian_process_tpe_branin_seed1000",
+  "benchmark": "branin",
+  "surrogate_pair": "gp_tpe",
+  "surrogate_a_name": "gaussian_process",
+  "surrogate_b_name": "tpe",
+  "seed": 1000,
+  "n_initial": 5,
+  "n_rounds": 25,
+  "batch_size": 2,
+  "n_proposals_per_surrogate": 1,
+  "worker_count": 1,
+  "timestamp": "2026-11-24T05:24:02.544175+00:00",
+  "git_commit": "e902578f6a871f714f988a6b4a18f605ab9d0ae9",
+  "total_evaluations": 55,
+  "total_wall_time": 3.964334112824872
+}

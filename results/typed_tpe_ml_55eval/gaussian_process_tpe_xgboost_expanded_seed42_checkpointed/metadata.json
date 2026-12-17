@@ -1,0 +1,20 @@
+{
+  "run_name": "gaussian_process_tpe_xgboost_expanded_seed42_checkpointed",
+  "benchmark": "xgboost_expanded",
+  "surrogate_pair": "gp_tpe",
+  "surrogate_a_name": "gaussian_process",
+  "surrogate_b_name": "tpe",
+  "seed": 42,
+  "n_initial": 5,
+  "n_rounds": 25,
+  "batch_size": 2,
+  "n_proposals_per_surrogate": 1,
+  "worker_count": 1,
+  "git_commit": "475049c244982065acb8741146c6aec815f4575e",
+  "status": "completed",
+  "last_checkpoint_phase": "round",
+  "last_completed_round": 25,
+  "checkpoint_timestamp": "2026-12-11T09:43:11.038616+00:00",
+  "total_evaluations": 55,
+  "total_wall_time": 106.96315407194197
+}

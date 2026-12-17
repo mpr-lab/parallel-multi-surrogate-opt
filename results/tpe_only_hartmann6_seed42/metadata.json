@@ -1,0 +1,17 @@
+{
+  "run_name": "tpe_only_hartmann6_seed42",
+  "benchmark": "hartmann6",
+  "method": "tpe_only",
+  "surrogate_name": "tpe",
+  "seed": 42,
+  "n_initial": 5,
+  "n_post_warm_start": 50,
+  "worker_count": 1,
+  "total_evaluations": 55,
+  "warm_start_reference_run": null,
+  "warm_start_verified_against_reference": false,
+  "timestamp": "2026-12-04T04:17:25.897515+00:00",
+  "git_commit": "4fb539082459fe853637fe40d0a9858d95121ff9",
+  "total_wall_time": 0.0636673129920382,
+  "best_y": 1.1642172887752804
+}

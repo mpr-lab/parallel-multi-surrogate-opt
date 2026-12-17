@@ -1,0 +1,460 @@
+{
+  "warm_start": {
+    "round_id": 0,
+    "n_initial": 5,
+    "evaluation_wall_time": 0.0002785120013868436,
+    "total_round_wall_time": 0.0002785120013868436
+  },
+  "rounds": [
+    {
+      "round_id": 1,
+      "best_y_so_far": -2.929851688865104,
+      "surrogate_name": "gaussian_process",
+      "surrogate_fit_time": 0.1336740090046078,
+      "surrogate_proposal_time": 0.00034225099079776555,
+      "evaluation_wall_time": 9.196199243888259e-05,
+      "total_round_wall_time": 0.13419812099891715
+    },
+    {
+      "round_id": 2,
+      "best_y_so_far": -2.929851688865104,
+      "surrogate_name": "gaussian_process",
+      "surrogate_fit_time": 0.04979389000800438,
+      "surrogate_proposal_time": 0.0002977579861180857,
+      "evaluation_wall_time": 8.758400508668274e-05,
+      "total_round_wall_time": 0.050253980996785685
+    },
+    {
+      "round_id": 3,
+      "best_y_so_far": -1.3907825929234967,
+      "surrogate_name": "gaussian_process",
+      "surrogate_fit_time": 0.055393847011146136,
+      "surrogate_proposal_time": 0.0002942809951491654,
+      "evaluation_wall_time": 8.542000432498753e-05,
+      "total_round_wall_time": 0.055843740003183484
+    },
+    {
+      "round_id": 4,
+      "best_y_so_far": -1.3907825929234967,
+      "surrogate_name": "gaussian_process",
+      "surrogate_fit_time": 0.06350825499976054,
+      "surrogate_proposal_time": 0.0003068939986405894,
+      "evaluation_wall_time": 8.641098975203931e-05,
+      "total_round_wall_time": 0.06397252500755712
+    },
+    {
+      "round_id": 5,
+      "best_y_so_far": -1.3907825929234967,
+      "surrogate_name": "gaussian_process",
+      "surrogate_fit_time": 0.065903591006645,
+      "surrogate_proposal_time": 0.00030826698639430106,
+      "evaluation_wall_time": 8.564999734517187e-05,
+      "total_round_wall_time": 0.0663696039991919
+    },
+    {
+      "round_id": 6,
+      "best_y_so_far": -1.3907825929234967,
+      "surrogate_name": "gaussian_process",
+      "surrogate_fit_time": 0.0697346860106336,
+      "surrogate_proposal_time": 0.000299520994303748,
+      "evaluation_wall_time": 8.226399950217456e-05,
+      "total_round_wall_time": 0.07018517999676988
+    },
+    {
+      "round_id": 7,
+      "best_y_so_far": -0.9993274915661683,
+      "surrogate_name": "gaussian_process",
+      "surrogate_fit_time": 0.046116370998788625,
+      "surrogate_proposal_time": 0.00029734701092820615,
+      "evaluation_wall_time": 8.580100256949663e-05,
+      "total_round_wall_time": 0.04657123300421517
+    },
+    {
+      "round_id": 8,
+      "best_y_so_far": -0.837779150826405,
+      "surrogate_name": "gaussian_process",
+      "surrogate_fit_time": 0.05190937100269366,
+      "surrogate_proposal_time": 0.0003071249957429245,
+      "evaluation_wall_time": 9.705200500320643e-05,
+      "total_round_wall_time": 0.05238595399714541
+    },
+    {
+      "round_id": 9,
+      "best_y_so_far": -0.837779150826405,
+      "surrogate_name": "gaussian_process",
+      "surrogate_fit_time": 0.0571570000029169,
+      "surrogate_proposal_time": 0.0003127060044789687,
+      "evaluation_wall_time": 8.681199687998742e-05,
+      "total_round_wall_time": 0.0576319490064634
+    },
+    {
+      "round_id": 10,
+      "best_y_so_far": -0.837779150826405,
+      "surrogate_name": "gaussian_process",
+      "surrogate_fit_time": 0.05491583200637251,
+      "surrogate_proposal_time": 0.0003029369981959462,
+      "evaluation_wall_time": 9.94970032479614e-05,
+      "total_round_wall_time": 0.05539158399915323
+    },
+    {
+      "round_id": 11,
+      "best_y_so_far": -0.6897841282529136,
+      "surrogate_name": "gaussian_process",
+      "surrogate_fit_time": 0.04687400000693742,
+      "surrogate_proposal_time": 0.00031724400469101965,
+      "evaluation_wall_time": 8.483900455757976e-05,
+      "total_round_wall_time": 0.04735977000382263
+    },
+    {
+      "round_id": 12,
+      "best_y_so_far": -0.6897841282529136,
+      "surrogate_name": "gaussian_process",
+      "surrogate_fit_time": 0.046544404001906514,
+      "surrogate_proposal_time": 0.0003098110028076917,
+      "evaluation_wall_time": 8.390699804294854e-05,
+      "total_round_wall_time": 0.04701389299589209
+    },
+    {
+      "round_id": 13,
+      "best_y_so_far": -0.6897841282529136,
+      "surrogate_name": "gaussian_process",
+      "surrogate_fit_time": 0.054190674010897055,
+      "surrogate_proposal_time": 0.0003231750015402213,
+      "evaluation_wall_time": 8.577101107221097e-05,
+      "total_round_wall_time": 0.05467507099092472
+    },
+    {
+      "round_id": 14,
+      "best_y_so_far": -0.6897841282529136,
+      "surrogate_name": "gaussian_process",
+      "surrogate_fit_time": 0.05385699900216423,
+      "surrogate_proposal_time": 0.0003107719967374578,
+      "evaluation_wall_time": 8.427799912169576e-05,
+      "total_round_wall_time": 0.05432769999606535
+    },
+    {
+      "round_id": 15,
+      "best_y_so_far": -0.6897841282529136,
+      "surrogate_name": "gaussian_process",
+      "surrogate_fit_time": 0.0465288139967015,
+      "surrogate_proposal_time": 0.0003112230042461306,
+      "evaluation_wall_time": 8.397700730711222e-05,
+      "total_round_wall_time": 0.0470001169887837
+    },
+    {
+      "round_id": 16,
+      "best_y_so_far": -0.6897841282529136,
+      "surrogate_name": "gaussian_process",
+      "surrogate_fit_time": 0.05434100498678163,
+      "surrogate_proposal_time": 0.0003226550034014508,
+      "evaluation_wall_time": 8.296499436255544e-05,
+      "total_round_wall_time": 0.054821584999444894
+    },
+    {
+      "round_id": 17,
+      "best_y_so_far": -0.6897841282529136,
+      "surrogate_name": "gaussian_process",
+      "surrogate_fit_time": 0.05745976700563915,
+      "surrogate_proposal_time": 0.0003286549908807501,
+      "evaluation_wall_time": 8.372699085157365e-05,
+      "total_round_wall_time": 0.0579559069883544
+    },
+    {
+      "round_id": 18,
+      "best_y_so_far": -0.4808842289256301,
+      "surrogate_name": "gaussian_process",
+      "surrogate_fit_time": 0.057269942000857554,
+      "surrogate_proposal_time": 0.00032068000291474164,
+      "evaluation_wall_time": 9.523901098873466e-05,
+      "total_round_wall_time": 0.05776460799097549
+    },
+    {
+      "round_id": 19,
+      "best_y_so_far": -0.4808842289256301,
+      "surrogate_name": "gaussian_process",
+      "surrogate_fit_time": 0.08406951400684193,
+      "surrogate_proposal_time": 0.0003456679987721145,
+      "evaluation_wall_time": 8.627200440969318e-05,
+      "total_round_wall_time": 0.08457998000085354
+    },
+    {
+      "round_id": 20,
+      "best_y_so_far": -0.4808842289256301,
+      "surrogate_name": "gaussian_process",
+      "surrogate_fit_time": 0.06271467900660355,
+      "surrogate_proposal_time": 0.00033029899350367486,
+      "evaluation_wall_time": 8.632200479041785e-05,
+      "total_round_wall_time": 0.0632121999951778
+    },
+    {
+      "round_id": 21,
+      "best_y_so_far": -0.4808842289256301,
+      "surrogate_name": "gaussian_process",
+      "surrogate_fit_time": 0.05963940799119882,
+      "surrogate_proposal_time": 0.00033475599775556475,
+      "evaluation_wall_time": 8.683299529366195e-05,
+      "total_round_wall_time": 0.06014256100752391
+    },
+    {
+      "round_id": 22,
+      "best_y_so_far": -0.4808842289256301,
+      "surrogate_name": "gaussian_process",
+      "surrogate_fit_time": 0.06018844700884074,
+      "surrogate_proposal_time": 0.00031888700323179364,
+      "evaluation_wall_time": 8.447800064459443e-05,
+      "total_round_wall_time": 0.060671673010801896
+    },
+    {
+      "round_id": 23,
+      "best_y_so_far": -0.4808842289256301,
+      "surrogate_name": "gaussian_process",
+      "surrogate_fit_time": 0.05620856300811283,
+      "surrogate_proposal_time": 0.0003385949967196211,
+      "evaluation_wall_time": 8.675199933350086e-05,
+      "total_round_wall_time": 0.0567152720032027
+    },
+    {
+      "round_id": 24,
+      "best_y_so_far": -0.4808842289256301,
+      "surrogate_name": "gaussian_process",
+      "surrogate_fit_time": 0.05529116500110831,
+      "surrogate_proposal_time": 0.0003366409946465865,
+      "evaluation_wall_time": 8.546999015379697e-05,
+      "total_round_wall_time": 0.05579393699008506
+    },
+    {
+      "round_id": 25,
+      "best_y_so_far": -0.4808842289256301,
+      "surrogate_name": "gaussian_process",
+      "surrogate_fit_time": 0.061973450996447355,
+      "surrogate_proposal_time": 0.00032798499159980565,
+      "evaluation_wall_time": 8.402699313592166e-05,
+      "total_round_wall_time": 0.06246647400257643
+    },
+    {
+      "round_id": 26,
+      "best_y_so_far": -0.4023683810915326,
+      "surrogate_name": "gaussian_process",
+      "surrogate_fit_time": 0.06514742500439752,
+      "surrogate_proposal_time": 0.00033823300327640027,
+      "evaluation_wall_time": 8.493899076711386e-05,
+      "total_round_wall_time": 0.06565262100775726
+    },
+    {
+      "round_id": 27,
+      "best_y_so_far": -0.4023683810915326,
+      "surrogate_name": "gaussian_process",
+      "surrogate_fit_time": 0.0633372349984711,
+      "surrogate_proposal_time": 0.0003477709979051724,
+      "evaluation_wall_time": 8.694299322087318e-05,
+      "total_round_wall_time": 0.06386327999643981
+    },
+    {
+      "round_id": 28,
+      "best_y_so_far": -0.4023683810915326,
+      "surrogate_name": "gaussian_process",
+      "surrogate_fit_time": 0.06222603400237858,
+      "surrogate_proposal_time": 0.00033268300467170775,
+      "evaluation_wall_time": 8.503900608047843e-05,
+      "total_round_wall_time": 0.06272767299378756
+    },
+    {
+      "round_id": 29,
+      "best_y_so_far": -0.4023683810915326,
+      "surrogate_name": "gaussian_process",
+      "surrogate_fit_time": 0.06397992899292149,
+      "surrogate_proposal_time": 0.000356017000740394,
+      "evaluation_wall_time": 8.419698860961944e-05,
+      "total_round_wall_time": 0.06450429100368638
+    },
+    {
+      "round_id": 30,
+      "best_y_so_far": -0.4023683810915326,
+      "surrogate_name": "gaussian_process",
+      "surrogate_fit_time": 0.06255077199602965,
+      "surrogate_proposal_time": 0.0003478519938653335,
+      "evaluation_wall_time": 8.709299436304718e-05,
+      "total_round_wall_time": 0.06307041499530897
+    },
+    {
+      "round_id": 31,
+      "best_y_so_far": -0.4023683810915326,
+      "surrogate_name": "gaussian_process",
+      "surrogate_fit_time": 0.06275542499497533,
+      "surrogate_proposal_time": 0.00034893299743998796,
+      "evaluation_wall_time": 8.493900531902909e-05,
+      "total_round_wall_time": 0.06327417699503712
+    },
+    {
+      "round_id": 32,
+      "best_y_so_far": -0.4023683810915326,
+      "surrogate_name": "gaussian_process",
+      "surrogate_fit_time": 0.06502055800228845,
+      "surrogate_proposal_time": 0.0004834449937334284,
+      "evaluation_wall_time": 9.487799252383411e-05,
+      "total_round_wall_time": 0.06568411999614909
+    },
+    {
+      "round_id": 33,
+      "best_y_so_far": -0.4023683810915326,
+      "surrogate_name": "gaussian_process",
+      "surrogate_fit_time": 0.06305934400006663,
+      "surrogate_proposal_time": 0.00035124699934385717,
+      "evaluation_wall_time": 8.500900003127754e-05,
+      "total_round_wall_time": 0.06358171200554352
+    },
+    {
+      "round_id": 34,
+      "best_y_so_far": -0.4023683810915326,
+      "surrogate_name": "gaussian_process",
+      "surrogate_fit_time": 0.06428959900222253,
+      "surrogate_proposal_time": 0.00034755100205074996,
+      "evaluation_wall_time": 8.57210106914863e-05,
+      "total_round_wall_time": 0.06480854999972507
+    },
+    {
+      "round_id": 35,
+      "best_y_so_far": -0.4023683810915326,
+      "surrogate_name": "gaussian_process",
+      "surrogate_fit_time": 0.06573563699203078,
+      "surrogate_proposal_time": 0.0003527910012053326,
+      "evaluation_wall_time": 9.89949912764132e-05,
+      "total_round_wall_time": 0.06627613998716697
+    },
+    {
+      "round_id": 36,
+      "best_y_so_far": -0.4023683810915326,
+      "surrogate_name": "gaussian_process",
+      "surrogate_fit_time": 0.06836577200738247,
+      "surrogate_proposal_time": 0.00035188900073990226,
+      "evaluation_wall_time": 8.551099745091051e-05,
+      "total_round_wall_time": 0.0688902449910529
+    },
+    {
+      "round_id": 37,
+      "best_y_so_far": -0.4023683810915326,
+      "surrogate_name": "gaussian_process",
+      "surrogate_fit_time": 0.07044777199917007,
+      "surrogate_proposal_time": 0.00040648100548423827,
+      "evaluation_wall_time": 8.641199383419007e-05,
+      "total_round_wall_time": 0.07102864999615122
+    },
+    {
+      "round_id": 38,
+      "best_y_so_far": -0.4023683810915326,
+      "surrogate_name": "gaussian_process",
+      "surrogate_fit_time": 0.06501446600304917,
+      "surrogate_proposal_time": 0.0003539529861882329,
+      "evaluation_wall_time": 8.492899360135198e-05,
+      "total_round_wall_time": 0.06556037900736555
+    },
+    {
+      "round_id": 39,
+      "best_y_so_far": -0.4023683810915326,
+      "surrogate_name": "gaussian_process",
+      "surrogate_fit_time": 0.06727725399832707,
+      "surrogate_proposal_time": 0.00036131699744146317,
+      "evaluation_wall_time": 8.2354003097862e-05,
+      "total_round_wall_time": 0.06780889000219759
+    },
+    {
+      "round_id": 40,
+      "best_y_so_far": -0.4023683810915326,
+      "surrogate_name": "gaussian_process",
+      "surrogate_fit_time": 0.06618713299394585,
+      "surrogate_proposal_time": 0.0003541939950082451,
+      "evaluation_wall_time": 9.682099334895611e-05,
+      "total_round_wall_time": 0.06672743399394676
+    },
+    {
+      "round_id": 41,
+      "best_y_so_far": -0.4016803369550921,
+      "surrogate_name": "gaussian_process",
+      "surrogate_fit_time": 0.06705154199153185,
+      "surrogate_proposal_time": 0.00035773000854533166,
+      "evaluation_wall_time": 8.3456005086191e-05,
+      "total_round_wall_time": 0.06758144400373567
+    },
+    {
+      "round_id": 42,
+      "best_y_so_far": -0.4016803369550921,
+      "surrogate_name": "gaussian_process",
+      "surrogate_fit_time": 0.06782095199741889,
+      "surrogate_proposal_time": 0.0003633399901445955,
+      "evaluation_wall_time": 9.534800483379513e-05,
+      "total_round_wall_time": 0.06836977999773808
+    },
+    {
+      "round_id": 43,
+      "best_y_so_far": -0.4016803369550921,
+      "surrogate_name": "gaussian_process",
+      "surrogate_fit_time": 0.06617029100016225,
+      "surrogate_proposal_time": 0.00277845399978105,
+      "evaluation_wall_time": 8.615100523456931e-05,
+      "total_round_wall_time": 0.06912504500360228
+    },
+    {
+      "round_id": 44,
+      "best_y_so_far": -0.4016803369550921,
+      "surrogate_name": "gaussian_process",
+      "surrogate_fit_time": 0.06669333099853247,
+      "surrogate_proposal_time": 0.0031230190070345998,
+      "evaluation_wall_time": 9.17309953365475e-05,
+      "total_round_wall_time": 0.06999911200546194
+    },
+    {
+      "round_id": 45,
+      "best_y_so_far": -0.4016803369550921,
+      "surrogate_name": "gaussian_process",
+      "surrogate_fit_time": 0.07036531800986268,
+      "surrogate_proposal_time": 0.002452573011396453,
+      "evaluation_wall_time": 9.493799007032067e-05,
+      "total_round_wall_time": 0.07300512200163212
+    },
+    {
+      "round_id": 46,
+      "best_y_so_far": -0.4016803369550921,
+      "surrogate_name": "gaussian_process",
+      "surrogate_fit_time": 0.06771822000155225,
+      "surrogate_proposal_time": 0.003085197997279465,
+      "evaluation_wall_time": 8.673200500197709e-05,
+      "total_round_wall_time": 0.07098299500648864
+    },
+    {
+      "round_id": 47,
+      "best_y_so_far": -0.4016803369550921,
+      "surrogate_name": "gaussian_process",
+      "surrogate_fit_time": 0.07039083499694243,
+      "surrogate_proposal_time": 0.0014364509988809004,
+      "evaluation_wall_time": 9.148100798483938e-05,
+      "total_round_wall_time": 0.07201159099349752
+    },
+    {
+      "round_id": 48,
+      "best_y_so_far": -0.4016803369550921,
+      "surrogate_name": "gaussian_process",
+      "surrogate_fit_time": 0.07030441300594248,
+      "surrogate_proposal_time": 0.002503277995856479,
+      "evaluation_wall_time": 8.650199742987752e-05,
+      "total_round_wall_time": 0.0729869180067908
+    },
+    {
+      "round_id": 49,
+      "best_y_so_far": -0.4016803369550921,
+      "surrogate_name": "gaussian_process",
+      "surrogate_fit_time": 0.07000820900429972,
+      "surrogate_proposal_time": 0.002798512010485865,
+      "evaluation_wall_time": 8.73829994816333e-05,
+      "total_round_wall_time": 0.07299966200662311
+    },
+    {
+      "round_id": 50,
+      "best_y_so_far": -0.4016803369550921,
+      "surrogate_name": "gaussian_process",
+      "surrogate_fit_time": 0.072773577994667,
+      "surrogate_proposal_time": 0.003044822995434515,
+      "evaluation_wall_time": 9.469799988437444e-05,
+      "total_round_wall_time": 0.07601571999839507
+    }
+  ]
+}

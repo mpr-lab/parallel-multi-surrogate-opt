@@ -1,0 +1,20 @@
+{
+  "run_name": "gaussian_process_tpe_random_forest_expanded_seed42_checkpointed",
+  "benchmark": "random_forest_expanded",
+  "surrogate_pair": "gp_tpe",
+  "surrogate_a_name": "gaussian_process",
+  "surrogate_b_name": "tpe",
+  "seed": 42,
+  "n_initial": 5,
+  "n_rounds": 25,
+  "batch_size": 2,
+  "n_proposals_per_surrogate": 1,
+  "worker_count": 1,
+  "git_commit": "8065071829307c71af05ed4e70a512741c79e180",
+  "status": "completed",
+  "last_checkpoint_phase": "round",
+  "last_completed_round": 25,
+  "checkpoint_timestamp": "2026-12-11T09:01:16.844044+00:00",
+  "total_evaluations": 55,
+  "total_wall_time": 2302.2132971859537
+}

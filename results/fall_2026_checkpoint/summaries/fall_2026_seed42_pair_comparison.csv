@@ -1,0 +1,8 @@
+benchmark,gp_rf,gp_tpe,better_pair
+branin,-0.4210418973033114,-0.4624571513665803,gp_rf
+distilbert_imdb_expanded,-0.3756721323132515,,missing comparison
+hartmann6,2.326710911591232,2.0549482619573696,gp_rf
+logistic_regression_expanded,0.6398,0.6399,gp_tpe
+random_forest_expanded,0.7218,0.7218,tie
+rastrigin,-35.635712394916865,-45.0801340275615,gp_rf
+xgboost_expanded,0.7266,0.7232,gp_rf

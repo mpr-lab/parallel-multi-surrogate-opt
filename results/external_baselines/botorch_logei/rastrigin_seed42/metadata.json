@@ -1,0 +1,92 @@
+{
+  "framework": "botorch_logei",
+  "framework_package": "botorch",
+  "framework_package_version": "0.18.1",
+  "gpytorch_version": "1.15.2",
+  "torch_version": "2.15.0+cu132",
+  "benchmark": "rastrigin",
+  "seed": 42,
+  "n_initial": 5,
+  "n_optimization": 50,
+  "total_evaluations": 55,
+  "benchmark_dimensionality": 5,
+  "benchmark_bounds": [
+    [
+      -5.12,
+      5.12
+    ],
+    [
+      -5.12,
+      5.12
+    ],
+    [
+      -5.12,
+      5.12
+    ],
+    [
+      -5.12,
+      5.12
+    ],
+    [
+      -5.12,
+      5.12
+    ]
+  ],
+  "objective_direction": "maximize (benchmark is natively a minimization problem; negated at the objective boundary in src/objectives/ so higher y = better, matching the current gp_tpe/gp_rf experiments' convention exactly)",
+  "initial_points": [
+    [
+      2.8053099372130648,
+      -0.6258847769389844,
+      3.6720426998925566,
+      2.021048617567886,
+      -4.1556239576304685
+    ],
+    [
+      4.870372880760381,
+      2.6740705483812146,
+      2.9292984860360063,
+      -3.80811640140241,
+      -0.5080479959493927
+    ],
+    [
+      -1.3230282318583684,
+      4.370073485809683,
+      1.473178829626005,
+      3.3050789198932984,
+      -0.5794386040081294
+    ],
+    [
+      -2.793075488923885,
+      0.558948219042148,
+      -4.466511297493245,
+      3.3549432012040397,
+      1.3482434470099438
+    ],
+    [
+      2.6428184584742285,
+      -1.4896540863501482,
+      4.81994776980381,
+      4.0255602823393035,
+      2.8506470100353214
+    ]
+  ],
+  "acquisition_function": "LogExpectedImprovement",
+  "surrogate_model": "SingleTaskGP",
+  "mll": "ExactMarginalLogLikelihood",
+  "dtype": "float64 (torch.double)",
+  "input_transform": "Normalize(d=5, bounds=<true benchmark bounds>)",
+  "outcome_transform": "Standardize(m=1)",
+  "num_restarts": 10,
+  "raw_samples": 256,
+  "acquisition_settings": {
+    "q": 1,
+    "num_restarts": 10,
+    "raw_samples": 256,
+    "note": "fixed across every benchmark, not tuned per-benchmark"
+  },
+  "worker_count": 1,
+  "timestamp": "2026-12-11T09:37:34.494837+00:00",
+  "git_commit": "475049c244982065acb8741146c6aec815f4575e",
+  "total_wall_time": 116.48793009493966,
+  "final_best_y": -40.34629503286868
+}

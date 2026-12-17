@@ -1,0 +1,66 @@
+{
+  "warm_start": {
+    "round_id": 0,
+    "n_initial": 5,
+    "evaluation_wall_time": 3.4307772000320256,
+    "total_round_wall_time": 3.4309514559572563
+  },
+  "rounds": [
+    {
+      "round_id": 1,
+      "best_y_so_far": 0.6396,
+      "surrogate_a_name": "gaussian_process",
+      "surrogate_b_name": "tpe",
+      "surrogate_a_fit_time": 0.057288362993858755,
+      "surrogate_b_fit_time": 0.00017887400463223457,
+      "surrogate_a_proposal_time": 0.0004950049333274364,
+      "surrogate_b_proposal_time": 0.0006148390239104629,
+      "surrogate_a_candidates_contributed": 1,
+      "surrogate_b_candidates_contributed": 1,
+      "evaluation_wall_time": 2.2188393080141395,
+      "total_round_wall_time": 2.2775864370632917
+    },
+    {
+      "round_id": 2,
+      "best_y_so_far": 0.6396,
+      "surrogate_a_name": "gaussian_process",
+      "surrogate_b_name": "tpe",
+      "surrogate_a_fit_time": 0.053157813963480294,
+      "surrogate_b_fit_time": 0.00015373702626675367,
+      "surrogate_a_proposal_time": 0.0005757450126111507,
+      "surrogate_b_proposal_time": 0.0007707709446549416,
+      "surrogate_a_candidates_contributed": 1,
+      "surrogate_b_candidates_contributed": 1,
+      "evaluation_wall_time": 2.197805030969903,
+      "total_round_wall_time": 2.252622496918775
+    },
+    {
+      "round_id": 3,
+      "best_y_so_far": 0.6398,
+      "surrogate_a_name": "gaussian_process",
+      "surrogate_b_name": "tpe",
+      "surrogate_a_fit_time": 0.05011806404218078,
+      "surrogate_b_fit_time": 0.00015366706065833569,
+      "surrogate_a_proposal_time": 0.0028194290352985263,
+      "surrogate_b_proposal_time": 0.000804212992079556,
+      "surrogate_a_candidates_contributed": 1,
+      "surrogate_b_candidates_contributed": 1,
+      "evaluation_wall_time": 2.2344651370076463,
+      "total_round_wall_time": 2.2905131720472127
+    },
+    {
+      "round_id": 4,
+      "best_y_so_far": 0.6398,
+      "surrogate_a_name": "gaussian_process",
+      "surrogate_b_name": "tpe",
+      "surrogate_a_fit_time": 0.04250592994503677,
+      "surrogate_b_fit_time": 0.000153167056851089,
+      "surrogate_a_proposal_time": 0.006455222959630191,
+      "surrogate_b_proposal_time": 0.0023863980313763022,
+      "surrogate_a_candidates_contributed": 1,
+      "surrogate_b_candidates_contributed": 1,
+      "evaluation_wall_time": 2.231900112936273,
+      "total_round_wall_time": 2.2984729260206223
+    }
+  ]
+}

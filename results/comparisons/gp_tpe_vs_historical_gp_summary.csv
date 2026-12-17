@@ -1,0 +1,4 @@
+benchmark,gp_tpe_evals,gp_tpe_final_best,historical_gp_evals,historical_gp_final_best,comparison_status
+Branin,55,-0.4624571513665803,45,-0.4003131208912016,"Yes, with caveats"
+Hartmann6,55,2.0549482619573696,45,3.28138325830885,"Yes, with caveats"
+Rastrigin,55,-45.0801340275615,45,-82.18053396627289,No — dimensionality differs

@@ -1,0 +1,17 @@
+{
+  "run_name": "gaussian_process_tpe_rastrigin_seed42",
+  "benchmark": "rastrigin",
+  "surrogate_pair": "gp_tpe",
+  "surrogate_a_name": "gaussian_process",
+  "surrogate_b_name": "tpe",
+  "seed": 42,
+  "n_initial": 5,
+  "n_rounds": 25,
+  "batch_size": 2,
+  "n_proposals_per_surrogate": 1,
+  "worker_count": 1,
+  "timestamp": "2026-11-17T22:39:09.032532+00:00",
+  "git_commit": "e902578f6a871f714f988a6b4a18f605ab9d0ae9",
+  "total_evaluations": 55,
+  "total_wall_time": 1.4597580409608781
+}

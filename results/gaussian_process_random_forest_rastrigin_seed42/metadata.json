@@ -1,0 +1,17 @@
+{
+  "run_name": "gaussian_process_random_forest_rastrigin_seed42",
+  "benchmark": "rastrigin",
+  "surrogate_pair": "gp_rf",
+  "surrogate_a_name": "gaussian_process",
+  "surrogate_b_name": "random_forest",
+  "seed": 42,
+  "n_initial": 5,
+  "n_rounds": 5,
+  "batch_size": 2,
+  "n_proposals_per_surrogate": 1,
+  "worker_count": 1,
+  "timestamp": "2026-11-06T00:43:32.145493+00:00",
+  "git_commit": "a247095354421cbed6e7250cd1d070dca504abc4",
+  "total_evaluations": 15,
+  "total_wall_time": 0.955825543962419
+}

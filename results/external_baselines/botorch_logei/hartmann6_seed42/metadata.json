@@ -1,0 +1,101 @@
+{
+  "framework": "botorch_logei",
+  "framework_package": "botorch",
+  "framework_package_version": "0.18.1",
+  "gpytorch_version": "1.15.2",
+  "torch_version": "2.15.0+cu132",
+  "benchmark": "hartmann6",
+  "seed": 42,
+  "n_initial": 5,
+  "n_optimization": 50,
+  "total_evaluations": 55,
+  "benchmark_dimensionality": 6,
+  "benchmark_bounds": [
+    [
+      0.0,
+      1.0
+    ],
+    [
+      0.0,
+      1.0
+    ],
+    [
+      0.0,
+      1.0
+    ],
+    [
+      0.0,
+      1.0
+    ],
+    [
+      0.0,
+      1.0
+    ],
+    [
+      0.0,
+      1.0
+    ]
+  ],
+  "objective_direction": "maximize (benchmark is natively a minimization problem; negated at the objective boundary in src/objectives/ so higher y = better, matching the current gp_tpe/gp_rf experiments' convention exactly)",
+  "initial_points": [
+    [
+      0.7739560485559633,
+      0.4388784397520523,
+      0.8585979199113825,
+      0.6973680290593639,
+      0.09417734788764953,
+      0.9756223516367559
+    ],
+    [
+      0.761139701990353,
+      0.7860643052769538,
+      0.12811363267554587,
+      0.45038593789556713,
+      0.37079802423258124,
+      0.9267649888486018
+    ],
+    [
+      0.6438651200806645,
+      0.82276161327083,
+      0.44341419882733113,
+      0.2272387217847769,
+      0.5545847870158348,
+      0.06381725610417532
+    ],
+    [
+      0.8276311719925821,
+      0.6316643991220648,
+      0.7580877400853738,
+      0.35452596812986836,
+      0.9706980243949033,
+      0.8931211213221977
+    ],
+    [
+      0.7783834970737619,
+      0.19463870785196757,
+      0.4667210037270342,
+      0.04380376578722878,
+      0.15428949206754783,
+      0.6830489532424546
+    ]
+  ],
+  "acquisition_function": "LogExpectedImprovement",
+  "surrogate_model": "SingleTaskGP",
+  "mll": "ExactMarginalLogLikelihood",
+  "dtype": "float64 (torch.double)",
+  "input_transform": "Normalize(d=6, bounds=<true benchmark bounds>)",
+  "outcome_transform": "Standardize(m=1)",
+  "num_restarts": 10,
+  "raw_samples": 256,
+  "acquisition_settings": {
+    "q": 1,
+    "num_restarts": 10,
+    "raw_samples": 256,
+    "note": "fixed across every benchmark, not tuned per-benchmark"
+  },
+  "worker_count": 1,
+  "timestamp": "2026-12-11T09:46:31.635164+00:00",
+  "git_commit": "475049c244982065acb8741146c6aec815f4575e",
+  "total_wall_time": 140.23861687397584,
+  "final_best_y": 3.3065924304554803
+}

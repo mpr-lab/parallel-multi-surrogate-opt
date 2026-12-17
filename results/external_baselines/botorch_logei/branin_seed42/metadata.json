@@ -1,0 +1,65 @@
+{
+  "framework": "botorch_logei",
+  "framework_package": "botorch",
+  "framework_package_version": "0.18.1",
+  "gpytorch_version": "1.15.2",
+  "torch_version": "2.15.0+cu132",
+  "benchmark": "branin",
+  "seed": 42,
+  "n_initial": 5,
+  "n_optimization": 50,
+  "total_evaluations": 55,
+  "benchmark_dimensionality": 2,
+  "benchmark_bounds": [
+    [
+      -5.0,
+      10.0
+    ],
+    [
+      0.0,
+      15.0
+    ]
+  ],
+  "objective_direction": "maximize (benchmark is natively a minimization problem; negated at the objective boundary in src/objectives/ so higher y = better, matching the current gp_tpe/gp_rf experiments' convention exactly)",
+  "initial_points": [
+    [
+      6.6093407283394505,
+      6.583176596280785
+    ],
+    [
+      7.878968798670737,
+      10.460520435890459
+    ],
+    [
+      -3.587339781685257,
+      14.634335274551338
+    ],
+    [
+      6.417095529855295,
+      11.790964579154307
+    ],
+    [
+      -3.0782955098668117,
+      6.755789068433507
+    ]
+  ],
+  "acquisition_function": "LogExpectedImprovement",
+  "surrogate_model": "SingleTaskGP",
+  "mll": "ExactMarginalLogLikelihood",
+  "dtype": "float64 (torch.double)",
+  "input_transform": "Normalize(d=2, bounds=<true benchmark bounds>)",
+  "outcome_transform": "Standardize(m=1)",
+  "num_restarts": 10,
+  "raw_samples": 256,
+  "acquisition_settings": {
+    "q": 1,
+    "num_restarts": 10,
+    "raw_samples": 256,
+    "note": "fixed across every benchmark, not tuned per-benchmark"
+  },
+  "worker_count": 1,
+  "timestamp": "2026-12-11T09:53:56.988977+00:00",
+  "git_commit": "475049c244982065acb8741146c6aec815f4575e",
+  "total_wall_time": 10.821618372923695,
+  "final_best_y": -0.39855973265462197
+}
