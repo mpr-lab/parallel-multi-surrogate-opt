@@ -98,14 +98,22 @@ def ml_workload_config_from_args(args) -> "production_experiment.MLWorkloadConfi
     )
 
 
+def get_parameter_space(benchmark: str) -> ParameterSpace:
+    """A pure registry lookup -- does not call `make_objective`, so the
+    finite-space budget can be checked (see `check_finite_space_budget`)
+    before paying for any dataset/model loading the objective factory
+    would otherwise do. Same split run_experiment.py itself makes between
+    `_check_finite_space_budget` and `_build_benchmark`."""
+    return production_experiment.PARAMETERIZED_BENCHMARK_REGISTRY[benchmark]["parameter_space"]
+
+
 def build_ml_benchmark(benchmark: str, seed: int, config) -> tuple[ParameterSpace, "callable"]:
     """Returns (parameter_space, objective_fn) using the exact SAME registry
     entry (ParameterSpace + make_objective factory) experiments/run_experiment.py
     itself uses for this benchmark -- never a locally reimplemented objective."""
     entry = production_experiment.PARAMETERIZED_BENCHMARK_REGISTRY[benchmark]
-    parameter_space = entry["parameter_space"]
     objective_fn = entry["make_objective"](config, seed)
-    return parameter_space, objective_fn
+    return entry["parameter_space"], objective_fn
 
 
 def reconstruct_ml_warm_start(

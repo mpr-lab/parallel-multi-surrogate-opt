@@ -255,10 +255,11 @@ def _run_ml_baseline(
     ml_config,
     canonical_run_dir: Path | None,
 ) -> tuple[Path, list[dict], dict]:
-    parameter_space, objective_fn = _ml_shared.build_ml_benchmark(
+    parameter_space = _ml_shared.get_parameter_space(benchmark)
+    _ml_shared.check_finite_space_budget(parameter_space, n_initial, n_optimization)
+    _, objective_fn = _ml_shared.build_ml_benchmark(
         benchmark, seed, ml_config or _ml_shared.production_experiment.MLWorkloadConfig()
     )
-    _ml_shared.check_finite_space_budget(parameter_space, n_initial, n_optimization)
     dim = parameter_space.dim
     param_names = [d.name for d in parameter_space.dimensions]
     total_evaluations = n_initial + n_optimization
