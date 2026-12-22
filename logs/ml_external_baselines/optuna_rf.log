@@ -1,0 +1,5 @@
+run: optuna_tpe/random_forest_expanded_seed42
+  evaluations: 55
+  final_best_y: 0.721100
+  wall_time: 3403.342s
+  output: /home/moumer_smith_edu/parallel-multi-surrogate-opt/results/external_baselines/optuna_tpe/random_forest_expanded_seed42

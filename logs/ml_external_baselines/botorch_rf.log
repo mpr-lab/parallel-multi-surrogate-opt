@@ -1,0 +1,7 @@
+/home/moumer_smith_edu/parallel-multi-surrogate-opt/.venv/lib/python3.12/site-packages/torch/jit/_script.py:1491: FutureWarning: `torch.jit.script` is deprecated. Please switch to `torch.compile` or `torch.export`.
+  warnings.warn(
+run: botorch_logei/random_forest_expanded_seed42
+  evaluations: 55
+  final_best_y: 0.721800
+  wall_time: 3399.405s
+  output: /home/moumer_smith_edu/parallel-multi-surrogate-opt/results/external_baselines/botorch_logei/random_forest_expanded_seed42
