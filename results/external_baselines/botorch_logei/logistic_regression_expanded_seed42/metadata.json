@@ -1,0 +1,121 @@
+{
+  "framework": "botorch_logei",
+  "framework_package": "botorch",
+  "framework_package_version": "0.18.1",
+  "gpytorch_version": "1.15.2",
+  "torch_version": "2.15.0+cu132",
+  "benchmark": "logistic_regression_expanded",
+  "seed": 42,
+  "n_initial": 5,
+  "n_optimization": 50,
+  "total_evaluations": 55,
+  "benchmark_dimensionality": 2,
+  "parameter_names": [
+    "C",
+    "penalty"
+  ],
+  "parameter_choices": {
+    "C": [
+      9.999999999999999e-05,
+      0.00015117750706156614,
+      0.00022854638641349906,
+      0.00034551072945922186,
+      0.0005223345074266843,
+      0.0007896522868499724,
+      0.0011937766417144356,
+      0.0018047217668271701,
+      0.002728333376486769,
+      0.004124626382901351,
+      0.006235507341273911,
+      0.009426684551178854,
+      0.014251026703029978,
+      0.021544346900318843,
+      0.03257020655659783,
+      0.04923882631706741,
+      0.07443803013251689,
+      0.11253355826007645,
+      0.1701254279852589,
+      0.25719138090593446,
+      0.38881551803080894,
+      0.5878016072274911,
+      0.8886238162743407,
+      1.3433993325989013,
+      2.030917620904735,
+      3.07029062975785,
+      4.641588833612782,
+      7.017038286703822,
+      10.608183551394482,
+      16.03718743751331,
+      24.244620170823307,
+      36.652412370796256,
+      55.41020330009491,
+      83.76776400682924,
+      126.63801734674023,
+      191.44819761699577,
+      289.4266124716752,
+      437.54793750741885,
+      661.4740641230145,
+      1000.0
+    ],
+    "penalty": [
+      "l1",
+      "l2"
+    ]
+  },
+  "nominal_dimensions": [
+    "penalty"
+  ],
+  "total_configurations": 80,
+  "objective_direction": "maximize (ML/HF objectives already return higher-is-better y -- see src/objectives/classical_ml.py and huggingface_distilbert.py -- matching the current gp_tpe/gp_rf experiments' convention exactly)",
+  "initial_points_decoded": [
+    {
+      "C": 24.244620170823307,
+      "penalty": "l1"
+    },
+    {
+      "C": 126.63801734674023,
+      "penalty": "l2"
+    },
+    {
+      "C": 0.00034551072945922186,
+      "penalty": "l2"
+    },
+    {
+      "C": 24.244620170823307,
+      "penalty": "l2"
+    },
+    {
+      "C": 0.0007896522868499724,
+      "penalty": "l1"
+    }
+  ],
+  "canonical_run_dir_validated_against": "results/fall_2026_checkpoint/gp_rf/logistic_regression_expanded_seed42",
+  "ml_workload_config": {
+    "dataset": "higgs",
+    "data_dir": "/work/pi_mrobson_smith_edu/moumer_smith_edu/kagglehub-cache/datasets/erikbiswas/higgs-uci-dataset/versions/1",
+    "cache_dir": null,
+    "model_output_dir": null,
+    "device": "cpu",
+    "train_subset_size": null,
+    "eval_subset_size": null
+  },
+  "acquisition_function": "LogExpectedImprovement",
+  "surrogate_model": "MixedSingleTaskGP",
+  "acquisition_optimizer": "optimize_acqf_discrete",
+  "mll": "ExactMarginalLogLikelihood",
+  "dtype": "float64 (torch.double)",
+  "discrete_search_note": "Every dimension of this benchmark's production ParameterSpace is a finite ChoiceDimension (no ContinuousDimension/IntegerDimension is used anywhere in the production registry) -- the entire 80-configuration space is enumerated exhaustively and scored with LogExpectedImprovement via optimize_acqf_discrete, so optimize_acqf_mixed/MixedSingleTaskGP's own continuous-acquisition-optimization path is unneeded: there is no genuinely continuous dimension to optimize over. Every proposed candidate is therefore guaranteed to be one of the production-legal decoded configurations, never a rounded/snapped continuous value.",
+  "mixed_model_note": "MixedSingleTaskGP(cat_dims=[1]) used because ['penalty'] has no natural order (CategoricalKernel/Hamming distance); every other dimension uses a continuous kernel on its real decoded numeric value (Normalize-d to [min(choices), max(choices)], NOT this project's own [0,1) ChoiceDimension bucket-index encoding, which is uniform-in-index and would discard the true log-spacing of dimensions like 'C'/'eta'/'learning_rate').",
+  "num_restarts": null,
+  "raw_samples": null,
+  "acquisition_settings": {
+    "q": 1,
+    "max_batch_size": 2048,
+    "note": "num_restarts/raw_samples (continuous acqf optimization) do not apply here -- optimize_acqf_discrete scores every enumerated legal configuration directly, fixed across every ML/HF benchmark, not tuned per-benchmark"
+  },
+  "worker_count": 1,
+  "timestamp": "2026-12-21T18:04:51.962149+00:00",
+  "git_commit": "6ffe9c1b62c0827c91a7e30dc92cb38be388bcec",
+  "total_wall_time": 297.1558853860479,
+  "final_best_y": 0.6399
+}

@@ -1,0 +1,110 @@
+{
+  "framework": "optuna_tpe",
+  "framework_package": "optuna",
+  "framework_package_version": "5.1.0",
+  "benchmark": "logistic_regression_expanded",
+  "seed": 42,
+  "n_initial": 5,
+  "n_optimization": 50,
+  "total_evaluations": 55,
+  "benchmark_dimensionality": 2,
+  "parameter_names": [
+    "C",
+    "penalty"
+  ],
+  "parameter_choices": {
+    "C": [
+      9.999999999999999e-05,
+      0.00015117750706156614,
+      0.00022854638641349906,
+      0.00034551072945922186,
+      0.0005223345074266843,
+      0.0007896522868499724,
+      0.0011937766417144356,
+      0.0018047217668271701,
+      0.002728333376486769,
+      0.004124626382901351,
+      0.006235507341273911,
+      0.009426684551178854,
+      0.014251026703029978,
+      0.021544346900318843,
+      0.03257020655659783,
+      0.04923882631706741,
+      0.07443803013251689,
+      0.11253355826007645,
+      0.1701254279852589,
+      0.25719138090593446,
+      0.38881551803080894,
+      0.5878016072274911,
+      0.8886238162743407,
+      1.3433993325989013,
+      2.030917620904735,
+      3.07029062975785,
+      4.641588833612782,
+      7.017038286703822,
+      10.608183551394482,
+      16.03718743751331,
+      24.244620170823307,
+      36.652412370796256,
+      55.41020330009491,
+      83.76776400682924,
+      126.63801734674023,
+      191.44819761699577,
+      289.4266124716752,
+      437.54793750741885,
+      661.4740641230145,
+      1000.0
+    ],
+    "penalty": [
+      "l1",
+      "l2"
+    ]
+  },
+  "total_configurations": 80,
+  "objective_direction": "maximize (ML/HF objectives already return higher-is-better y -- see src/objectives/classical_ml.py and huggingface_distilbert.py -- matching the current gp_tpe/gp_rf experiments' convention exactly)",
+  "initial_points_decoded": [
+    {
+      "C": 24.244620170823307,
+      "penalty": "l1"
+    },
+    {
+      "C": 126.63801734674023,
+      "penalty": "l2"
+    },
+    {
+      "C": 0.00034551072945922186,
+      "penalty": "l2"
+    },
+    {
+      "C": 24.244620170823307,
+      "penalty": "l2"
+    },
+    {
+      "C": 0.0007896522868499724,
+      "penalty": "l1"
+    }
+  ],
+  "canonical_run_dir_validated_against": "results/fall_2026_checkpoint/gp_rf/logistic_regression_expanded_seed42",
+  "ml_workload_config": {
+    "dataset": "higgs",
+    "data_dir": "/work/pi_mrobson_smith_edu/moumer_smith_edu/kagglehub-cache/datasets/erikbiswas/higgs-uci-dataset/versions/1",
+    "cache_dir": null,
+    "model_output_dir": null,
+    "device": "cpu",
+    "train_subset_size": null,
+    "eval_subset_size": null
+  },
+  "sampler": "optuna.samplers.TPESampler",
+  "sampler_settings": {
+    "seed": 42,
+    "n_startup_trials": 0,
+    "note": "only seed and n_startup_trials are explicitly set; every other TPESampler constructor argument is left at the installed optuna==5.1.0's own documented default, unmodified. Every dimension is suggested via suggest_categorical -- the production ParameterSpace for this benchmark has no continuous/integer-range dimension to map suggest_float/suggest_int from (see baselines/_ml_shared.py)."
+  },
+  "duplicate_candidate_note": "Unlike the internal Orchestrator (which actively skips re-proposing an already-evaluated decoded configuration, see candidate_merge.py) and this repo's BoTorch baseline (which passes X_avoid to optimize_acqf_discrete), the real optuna.samplers.TPESampler has no equivalent built-in anti-duplicate mechanism and is used completely unmodified here -- it may legitimately re-suggest an already-evaluated configuration. This is real TPESampler behavior, not a bug in this baseline.",
+  "study_direction": "maximize",
+  "worker_count": 1,
+  "timestamp": "2026-12-21T17:57:44.824009+00:00",
+  "git_commit": "6ffe9c1b62c0827c91a7e30dc92cb38be388bcec",
+  "total_wall_time": 61.528585135005414,
+  "final_best_y": 0.6398
+}

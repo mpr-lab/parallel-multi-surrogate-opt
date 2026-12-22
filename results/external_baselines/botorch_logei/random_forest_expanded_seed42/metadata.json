@@ -1,0 +1,104 @@
+{
+  "framework": "botorch_logei",
+  "framework_package": "botorch",
+  "framework_package_version": "0.18.1",
+  "gpytorch_version": "1.15.2",
+  "torch_version": "2.15.0+cu132",
+  "benchmark": "random_forest_expanded",
+  "seed": 42,
+  "n_initial": 5,
+  "n_optimization": 50,
+  "total_evaluations": 55,
+  "benchmark_dimensionality": 2,
+  "parameter_names": [
+    "n_estimators",
+    "max_depth"
+  ],
+  "parameter_choices": {
+    "n_estimators": [
+      50,
+      75,
+      100,
+      125,
+      150,
+      175,
+      200,
+      225,
+      250,
+      275,
+      300,
+      325,
+      350,
+      375,
+      400,
+      425,
+      450,
+      475,
+      500
+    ],
+    "max_depth": [
+      3,
+      5,
+      7,
+      10,
+      15,
+      20,
+      25,
+      30
+    ]
+  },
+  "nominal_dimensions": [],
+  "total_configurations": 152,
+  "objective_direction": "maximize (ML/HF objectives already return higher-is-better y -- see src/objectives/classical_ml.py and huggingface_distilbert.py -- matching the current gp_tpe/gp_rf experiments' convention exactly)",
+  "initial_points_decoded": [
+    {
+      "n_estimators": 400,
+      "max_depth": 10
+    },
+    {
+      "n_estimators": 450,
+      "max_depth": 20
+    },
+    {
+      "n_estimators": 75,
+      "max_depth": 30
+    },
+    {
+      "n_estimators": 400,
+      "max_depth": 25
+    },
+    {
+      "n_estimators": 100,
+      "max_depth": 10
+    }
+  ],
+  "canonical_run_dir_validated_against": "results/fall_2026_checkpoint/gp_rf/random_forest_expanded_seed42",
+  "ml_workload_config": {
+    "dataset": "higgs",
+    "data_dir": "/work/pi_mrobson_smith_edu/moumer_smith_edu/kagglehub-cache/datasets/erikbiswas/higgs-uci-dataset/versions/1",
+    "cache_dir": null,
+    "model_output_dir": null,
+    "device": "cpu",
+    "train_subset_size": null,
+    "eval_subset_size": null
+  },
+  "acquisition_function": "LogExpectedImprovement",
+  "surrogate_model": "SingleTaskGP",
+  "acquisition_optimizer": "optimize_acqf_discrete",
+  "mll": "ExactMarginalLogLikelihood",
+  "dtype": "float64 (torch.double)",
+  "discrete_search_note": "Every dimension of this benchmark's production ParameterSpace is a finite ChoiceDimension (no ContinuousDimension/IntegerDimension is used anywhere in the production registry) -- the entire 152-configuration space is enumerated exhaustively and scored with LogExpectedImprovement via optimize_acqf_discrete, so optimize_acqf_mixed/MixedSingleTaskGP's own continuous-acquisition-optimization path is unneeded: there is no genuinely continuous dimension to optimize over. Every proposed candidate is therefore guaranteed to be one of the production-legal decoded configurations, never a rounded/snapped continuous value.",
+  "mixed_model_note": "Plain SingleTaskGP: every dimension of this benchmark is numeric-ordinal (no nominal/categorical dimension exists), so no CategoricalKernel is needed.",
+  "num_restarts": null,
+  "raw_samples": null,
+  "acquisition_settings": {
+    "q": 1,
+    "max_batch_size": 2048,
+    "note": "num_restarts/raw_samples (continuous acqf optimization) do not apply here -- optimize_acqf_discrete scores every enumerated legal configuration directly, fixed across every ML/HF benchmark, not tuned per-benchmark"
+  },
+  "worker_count": 1,
+  "timestamp": "2026-12-21T20:02:42.179482+00:00",
+  "git_commit": "6ffe9c1b62c0827c91a7e30dc92cb38be388bcec",
+  "total_wall_time": 3399.4054497069446,
+  "final_best_y": 0.7218
+}
